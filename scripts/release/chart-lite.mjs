@@ -1,4 +1,6 @@
-// Run with the published evaluation/ directory as the first argument. Pass --en for English.
+// lite版3種と元のMLX版のCER・保存容量の比較図（SVG）を標準出力に書く。
+//   node scripts/release/chart-lite.mjs <evaluation/ directory> <version> [--en]
+// evaluation/にはbf16-all.json・bf16-model.jsonと、g155・g166・g178の-all.json・-model.jsonが要る。
 // Convert the SVG with rsvg-convert on macOS (Hiragino Sans).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -12,7 +14,7 @@ const rows = [
   ["軽量版", "g178", "#087E78"],
   ["高精度版", "g155", "#6548A7"]
 ].map(([label, id, color]) => {
-  const size = (id === "bf16" ? 1232119758 : data(id + "-model").model_bytes) / 1e6;
+  const size = data(id + "-model").model_bytes / 1e6;
   const cer = data(id + "-all").splits.test.cer_percent.cer_strict;
   return {label: english ? labels[id] : label, color, size, cer};
 });
@@ -23,7 +25,7 @@ const text = (x,y,s,size=30,color=ink,weight=500,anchor="start") =>
 const rect = (x,y,w,h,c,r=0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
 let svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1160" viewBox="0 0 1200 1160" font-family="Helvetica Neue, Hiragino Sans, sans-serif">';
 svg += rect(0,0,1200,1160,"#F2F6FB") + rect(0,0,1200,171,ink);
-svg += text(52,57,"Haas-ja-v1.0-lite",33,"#94E6DA",700) + text(1148,55,"Basyauma Technologies LLC",25,"#DCE7F4",600,"end");
+svg += text(52,57,`Haas-ja-v${process.argv[3]}-lite`,33,"#94E6DA",700) + text(1148,55,"Basyauma Technologies LLC",25,"#DCE7F4",600,"end");
 svg += text(50,127,english?"Japanese ASR accuracy and model size":"日本語音声認識の精度とモデル容量",50,"white",700);
 for (const isCer of [true,false]) {
   const y = isCer ? 195 : 627;
