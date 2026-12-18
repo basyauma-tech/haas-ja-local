@@ -200,7 +200,7 @@ trainの2,112件の音声を、正解文を使わずに量子化・蒸留に利�
 
 通常版を{machine}で実行しました。バッチ1、ビーム幅6でtestの先頭{speed["n_warmup_excluded"]}件をウォームアップに使い、残り{speed["n_utterances"]}件（{speed["audio_seconds"]:,.2f}秒）を合計{speed["processing_seconds"]:.2f}秒で処理しました。**音声長の約{rtfx:.0f}倍速**で、モデルの読み込み（{speed["model_load_seconds"]:.2f}秒）と音声ファイルの読み込みは処理時間から除外しています。
 
-この測定でのMLX割り当てのピークは約{peak_mlx:.0f} MB、プロセスの最大常駐メモリは約{peak_rss:.2f} GBでした。保存サイズと実行時メモリは異なります。精度と速度はMacで測定しました。重みの復号部（C++）はiOS・Androidのarm64向けにもビルドできますが、音声認識には別途ランタイムが必要です。
+この測定でのMLX割り当てのピークは約{peak_mlx:.0f} MB、プロセスの最大常駐メモリは約{peak_rss:.2f} GBでした。保存サイズと実行時メモリは異なります。音声認識はMacとLinux（ARM64、CPU）で動作を確認し、精度と速度はMacで測定しました。重みの復号部（C++）はiOS・Androidのarm64向けにもビルドできますが、音声認識には別途ランタイムが必要です。
 
 ## 軽量化の方法と配布物
 
@@ -274,7 +274,7 @@ We measured Standard on {machine_en}. We used a batch size of one and a beam wid
 
 Peak MLX allocation was about {peak_mlx:.0f} MB, and peak resident memory for the process was about {peak_rss:.2f} GB. These figures describe memory during inference. The sizes in the comparison table describe storage on disk.
 
-We measured accuracy and speed on the Mac. The C++ weight decoder also builds for ARM64 iOS and Android. That component unpacks weights and requires a separate inference runtime.
+We tested transcription on macOS and Linux (ARM64 CPU). We measured accuracy and speed on the Mac. The C++ weight decoder also builds for ARM64 iOS and Android. That component unpacks weights and requires a separate inference runtime.
 
 ### How compression works
 

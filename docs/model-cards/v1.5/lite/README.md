@@ -97,7 +97,7 @@ trainの2,112件の音声を、正解文を使わずに量子化・蒸留に利�
 
 通常版をApple M5 Max（128 GB）、macOS 27.2、Python 3.12.15、MLX 0.32.4で実行しました。バッチ1、ビーム幅6でtestの先頭3件をウォームアップに使い、残り647件（8,473.62秒）を合計54.21秒で処理しました。**音声長の約156倍速**で、モデルの読み込み（2.79秒）と音声ファイルの読み込みは処理時間から除外しています。
 
-この測定でのMLX割り当てのピークは約840 MB、プロセスの最大常駐メモリは約1.01 GBでした。保存サイズと実行時メモリは異なります。精度と速度はMacで測定しました。重みの復号部（C++）はiOS・Androidのarm64向けにもビルドできますが、音声認識には別途ランタイムが必要です。
+この測定でのMLX割り当てのピークは約840 MB、プロセスの最大常駐メモリは約1.01 GBでした。保存サイズと実行時メモリは異なります。音声認識はMacとLinux（ARM64、CPU）で動作を確認し、精度と速度はMacで測定しました。重みの復号部（C++）はiOS・Androidのarm64向けにもビルドできますが、音声認識には別途ランタイムが必要です。
 
 ## 軽量化の方法と配布物
 
@@ -199,7 +199,7 @@ We measured Standard on an Apple M5 Max with 128 GB of memory, macOS 27.2, Pytho
 
 Peak MLX allocation was about 840 MB, and peak resident memory for the process was about 1.01 GB. These figures describe memory during inference. The sizes in the comparison table describe storage on disk.
 
-We measured accuracy and speed on the Mac. The C++ weight decoder also builds for ARM64 iOS and Android. That component unpacks weights and requires a separate inference runtime.
+We tested transcription on macOS and Linux (ARM64 CPU). We measured accuracy and speed on the Mac. The C++ weight decoder also builds for ARM64 iOS and Android. That component unpacks weights and requires a separate inference runtime.
 
 ### How compression works
 

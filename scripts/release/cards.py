@@ -43,6 +43,7 @@ class Release:
         self.reference = {k: read(r / f"{k}-vs-nemo.json")["modes"] for k in ("torch", "mlx", "onnx-fp32")}
         self.tokens = read(r / "mlx-vs-torch-fleurs.json")
         self.long = read(r / "mlx-bf16-long.json")
+        self.long_onnx = read(r / "onnx-fp32-long.json")
         self.equal_to_bf16 = {
             s: self._equal(r / "mlx-bf16" / s / "hyps.jsonl", r / "mlx-8bit" / s / "hyps.jsonl") for s in SUBSET_NAMES
         }
@@ -143,6 +144,42 @@ class Release:
         rows = [head, "| --- | ---: | --- |"]
         rows += [f"| `{name}` | {f['bytes']:,} | `{f['sha256']}` |" for name, f in files.items()]
         return "\n".join(rows)
+
+    def io_spec(self, en: bool) -> str:
+        if en:
+            return "\n\n".join(
+                [
+                    "#### Input/output specification",
+                    "Opset 17. B is batch size, T is input frames, and T' is encoded frames.",
+                    "| Network | Direction | Names, shapes and types |\n|---|---|---|\n"
+                    "| Encoder | Input | `audio_signal [B,128,T] float32`, `length [B] int64` |\n"
+                    "| Encoder | Output | `outputs [B,1024,T'] float32`, `encoded_lengths [B] int64` |\n"
+                    "| Decoder + joint | Input | `encoder_outputs [B,1024,1] float32`, `targets [B,1] int32`, "
+                    "`target_length [B] int32`, `input_states_1/2 [2,B,20480] float32` |\n"
+                    "| Decoder + joint | Output | `outputs [B,1,1,3078] float32` (vocabulary 3072 + blank + duration 5), "
+                    "`prednet_lengths [B] int32`, `output_states_1/2 [2,B,20480] float32` |",
+                    "`input_states_1` holds the KDA recurrent state, 5×64×64. `input_states_2` holds q/k/v short conv "
+                    "buffers, 3×320×4, at the beginning; the remainder is 0. `decoder_joint.onnx` writes in the "
+                    "`verbatim` style and `decoder_joint_intended.onnx` in the `intended` style. Both have the same "
+                    "inputs and outputs and share the encoder.",
+                ]
+            )
+        return "\n\n".join(
+            [
+                "### 入出力仕様",
+                "opset 17。Bはバッチ、Tは入力フレーム数、T'はエンコード後のフレーム数。",
+                "| ネットワーク | 入出力 | 名前・形状・型 |\n|---|---|---|\n"
+                "| エンコーダ | 入力 | `audio_signal [B,128,T] float32`、`length [B] int64` |\n"
+                "| エンコーダ | 出力 | `outputs [B,1024,T'] float32`、`encoded_lengths [B] int64` |\n"
+                "| デコーダ＋結合 | 入力 | `encoder_outputs [B,1024,1] float32`、`targets [B,1] int32`、"
+                "`target_length [B] int32`、`input_states_1/2 [2,B,20480] float32` |\n"
+                "| デコーダ＋結合 | 出力 | `outputs [B,1,1,3078] float32`（語彙3072＋blank＋duration 5）、"
+                "`prednet_lengths [B] int32`、`output_states_1/2 [2,B,20480] float32` |",
+                "`input_states_1`はKDAの再帰状態5×64×64。`input_states_2`はq/k/vのshort convバッファ3×320×4を先頭に置き、残りは0。"
+                "`decoder_joint.onnx` は `verbatim`、`decoder_joint_intended.onnx` は `intended` で書き起こします。"
+                "2つの入出力は同じで、エンコーダは共通です。",
+            ]
+        )
 
     def environment(self, tag: str) -> dict:
         return self.eval[tag]["accuracy_environment"]
@@ -500,16 +537,16 @@ class Release:
         if slug == "onnx":
             out.append(self.speed_table(tags, en))
             out.append(
-                f"We used the CPU provider in ONNX Runtime {versions['onnxruntime']}. The CPU instruction set can affect int8 results."
+                f"We used the CPU provider in ONNX Runtime {versions['onnxruntime']}. The best thread count differs between fp32 and int8, and the CPU instruction set can affect int8 results."
                 if en
-                else f"ONNX Runtime {versions['onnxruntime']}のCPU実行です。int8の結果はCPUの命令セットによって変わる場合があります。"
+                else f"ONNX Runtime {versions['onnxruntime']}のCPU実行です。fp32とint8で速度が出るスレッド数が異なり、int8の結果はCPUの命令セットによって変わる場合があります。"
             )
         else:
             out.append(self.speed_table(["mlx-bf16", "mlx-8bit"], en))
             out.append(
-                f"Both runs used MLX {versions['mlx']} with a 1 GiB cache limit."
+                f"Both runs used MLX {versions['mlx']} with a 1 GiB cache limit. The 8-bit model used less memory, while bf16 transcribed faster on this Mac."
                 if en
-                else f"MLX {versions['mlx']}で、キャッシュ上限を1 GiBにそろえた比較です。"
+                else f"MLX {versions['mlx']}で、キャッシュ上限を1 GiBにそろえた比較です。8bit版は必要なメモリが少なく、このMacではbf16版のほうが高速でした。"
             )
         out.append(self.links(en))
 
@@ -523,6 +560,8 @@ class Release:
             "音声や書き起こしは含めていません。"
         )
         out.append(self.files_table(tags, en))
+        if slug == "onnx":
+            out.append(self.io_spec(en))
 
         # ---- 制限
         out.append(f"{h} Limitations" if en else f"{h} 制限事項")
@@ -533,19 +572,20 @@ class Release:
             else "音声は16 kHzのモノラルに変換します。30秒を超える録音は静かな位置で分割するため、文の途中で切れると精度が下がることがあります。"
             "発話の重なりや雑音、固有名詞に注意してください。"
         )
-        if slug == "mlx":
-            lg = self.long
+        if slug in ("mlx", "onnx"):
+            lg = self.long if slug == "mlx" else self.long_onnx
+            name = "MLX bf16" if slug == "mlx" else "ONNX fp32"
             minutes = lg["audio_seconds"] / 60
             if en:
                 out.append(
-                    f"With {lg['n_utterances']} FLEURS utterances, strict CER was "
+                    f"With {name} on {lg['n_utterances']} FLEURS utterances, strict CER was "
                     f"{lg['cer_per_utterance_concat']['cer_strict']:.2f}% when transcribed one at a time and "
                     f"{lg['cer_longform']['cer_strict']:.2f}% when joined into one {minutes:.1f}-minute recording and "
                     "split automatically."
                 )
             else:
                 out.append(
-                    f"FLEURSの{lg['n_utterances']}発話では、発話ごとのstrict CERが"
+                    f"FLEURSの{lg['n_utterances']}発話を使った{name}の比較では、発話ごとのstrict CERが"
                     f"{lg['cer_per_utterance_concat']['cer_strict']:.2f}%、{minutes:.1f}分に連結して自動分割した場合は"
                     f"{lg['cer_longform']['cer_strict']:.2f}%でした。"
                 )

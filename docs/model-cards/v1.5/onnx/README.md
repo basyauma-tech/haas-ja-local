@@ -120,7 +120,7 @@ Apple M5 Max（128 GB）、macOS 27.2、Python 3.12.15での測定です。FLEUR
 | ONNX int8 | 4スレッド | 74.4 | 75.4 | 1.42 GB |
 | ONNX int8 | 12スレッド | 79.7 | 79.6 | 1.46 GB |
 
-ONNX Runtime 1.31.1のCPU実行です。int8の結果はCPUの命令セットによって変わる場合があります。
+ONNX Runtime 1.31.1のCPU実行です。fp32とint8で速度が出るスレッド数が異なり、int8の結果はCPUの命令セットによって変わる場合があります。
 
 [測定条件と再現手順](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-12-18-haas-ja-v1.5.md) · [推論コード](https://github.com/basyauma-tech/haas-ja-local)
 
@@ -146,9 +146,24 @@ ONNX Runtime 1.31.1のCPU実行です。int8の結果はCPUの命令セットに
 | `int8/decoder_joint_intended.onnx` | 7,139,951 | `279d959262db98a0f6ebc365e98d38ad612761b9a4b10605951c661d31147911` |
 | `int8/SHA256SUMS` | 342 | `009ec72a3951c6c7623ec6ccbac96f3ce1f1698def83638b874f48a8aab89b02` |
 
+### 入出力仕様
+
+opset 17。Bはバッチ、Tは入力フレーム数、T'はエンコード後のフレーム数。
+
+| ネットワーク | 入出力 | 名前・形状・型 |
+|---|---|---|
+| エンコーダ | 入力 | `audio_signal [B,128,T] float32`、`length [B] int64` |
+| エンコーダ | 出力 | `outputs [B,1024,T'] float32`、`encoded_lengths [B] int64` |
+| デコーダ＋結合 | 入力 | `encoder_outputs [B,1024,1] float32`、`targets [B,1] int32`、`target_length [B] int32`、`input_states_1/2 [2,B,20480] float32` |
+| デコーダ＋結合 | 出力 | `outputs [B,1,1,3078] float32`（語彙3072＋blank＋duration 5）、`prednet_lengths [B] int32`、`output_states_1/2 [2,B,20480] float32` |
+
+`input_states_1`はKDAの再帰状態5×64×64。`input_states_2`はq/k/vのshort convバッファ3×320×4を先頭に置き、残りは0。`decoder_joint.onnx` は `verbatim`、`decoder_joint_intended.onnx` は `intended` で書き起こします。2つの入出力は同じで、エンコーダは共通です。
+
 ## 制限事項
 
 音声は16 kHzのモノラルに変換します。30秒を超える録音は静かな位置で分割するため、文の途中で切れると精度が下がることがあります。発話の重なりや雑音、固有名詞に注意してください。
+
+FLEURSの150発話を使ったONNX fp32の比較では、発話ごとのstrict CERが3.53%、33.8分に連結して自動分割した場合は4.89%でした。
 
 この実装はファイルを1件ずつ処理します。時刻はトークン単位で、80ミリ秒刻みです。Haas-ja-v1.5の機能のうち、対応しているのはオフライン認識と2つの出力スタイルです。話者を指定するフォーカスモード、ストリーミング認識、カスタム語彙には対応していません。これらは元モデルの公式実装で使えます。
 
@@ -262,7 +277,7 @@ We measured single-utterance inference on an Apple M5 Max with 128 GB of memory,
 | ONNX int8 | 4 threads | 74.4 | 75.4 | 1.42 GB |
 | ONNX int8 | 12 threads | 79.7 | 79.6 | 1.46 GB |
 
-We used the CPU provider in ONNX Runtime 1.31.1. The CPU instruction set can affect int8 results.
+We used the CPU provider in ONNX Runtime 1.31.1. The best thread count differs between fp32 and int8, and the CPU instruction set can affect int8 results.
 
 [Benchmark and reproduction notes (Japanese)](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-12-18-haas-ja-v1.5.md) · [Inference code](https://github.com/basyauma-tech/haas-ja-local)
 
@@ -288,9 +303,24 @@ The evaluation tags above link to per-file byte counts and SHA-256 checksums, be
 | `int8/decoder_joint_intended.onnx` | 7,139,951 | `279d959262db98a0f6ebc365e98d38ad612761b9a4b10605951c661d31147911` |
 | `int8/SHA256SUMS` | 342 | `009ec72a3951c6c7623ec6ccbac96f3ce1f1698def83638b874f48a8aab89b02` |
 
+#### Input/output specification
+
+Opset 17. B is batch size, T is input frames, and T' is encoded frames.
+
+| Network | Direction | Names, shapes and types |
+|---|---|---|
+| Encoder | Input | `audio_signal [B,128,T] float32`, `length [B] int64` |
+| Encoder | Output | `outputs [B,1024,T'] float32`, `encoded_lengths [B] int64` |
+| Decoder + joint | Input | `encoder_outputs [B,1024,1] float32`, `targets [B,1] int32`, `target_length [B] int32`, `input_states_1/2 [2,B,20480] float32` |
+| Decoder + joint | Output | `outputs [B,1,1,3078] float32` (vocabulary 3072 + blank + duration 5), `prednet_lengths [B] int32`, `output_states_1/2 [2,B,20480] float32` |
+
+`input_states_1` holds the KDA recurrent state, 5×64×64. `input_states_2` holds q/k/v short conv buffers, 3×320×4, at the beginning; the remainder is 0. `decoder_joint.onnx` writes in the `verbatim` style and `decoder_joint_intended.onnx` in the `intended` style. Both have the same inputs and outputs and share the encoder.
+
 ### Limitations
 
 Audio is converted to 16 kHz mono. Recordings longer than 30 seconds are split near quiet points. A cut in the middle of speech can reduce accuracy. Check overlapping speech, noise and proper names carefully.
+
+With ONNX fp32 on 150 FLEURS utterances, strict CER was 3.53% when transcribed one at a time and 4.89% when joined into one 33.8-minute recording and split automatically.
 
 This implementation processes one file at a time. Timestamps refer to tokens at 80 ms intervals. Of the functions of Haas-ja-v1.5, it supports offline transcription in both output styles. Focus mode (following one enrolled speaker), streaming recognition and custom vocabulary are unsupported; the source model’s official implementation provides them.
 

@@ -104,7 +104,7 @@ Apple M5 Max（128 GB）、macOS 27.2、Python 3.12.15での測定です。FLEUR
 | MLX bf16 | Metal | 244.9 | 244.6 | 1.58 GB |
 | MLX 8bit | Metal | 221.4 | 217.2 | 1.08 GB |
 
-MLX 0.32.4で、キャッシュ上限を1 GiBにそろえた比較です。
+MLX 0.32.4で、キャッシュ上限を1 GiBにそろえた比較です。8bit版は必要なメモリが少なく、このMacではbf16版のほうが高速でした。
 
 [測定条件と再現手順](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-12-18-haas-ja-v1.5.md) · [推論コード](https://github.com/basyauma-tech/haas-ja-local)
 
@@ -124,7 +124,7 @@ MLX 0.32.4で、キャッシュ上限を1 GiBにそろえた比較です。
 
 音声は16 kHzのモノラルに変換します。30秒を超える録音は静かな位置で分割するため、文の途中で切れると精度が下がることがあります。発話の重なりや雑音、固有名詞に注意してください。
 
-FLEURSの150発話では、発話ごとのstrict CERが3.52%、33.8分に連結して自動分割した場合は4.91%でした。
+FLEURSの150発話を使ったMLX bf16の比較では、発話ごとのstrict CERが3.52%、33.8分に連結して自動分割した場合は4.91%でした。
 
 この実装はファイルを1件ずつ処理します。時刻はトークン単位で、80ミリ秒刻みです。Haas-ja-v1.5の機能のうち、対応しているのはオフライン認識と2つの出力スタイルです。話者を指定するフォーカスモード、ストリーミング認識、カスタム語彙には対応していません。これらは元モデルの公式実装で使えます。
 
@@ -223,7 +223,7 @@ We measured single-utterance inference on an Apple M5 Max with 128 GB of memory,
 | MLX bf16 | Metal | 244.9 | 244.6 | 1.58 GB |
 | MLX 8bit | Metal | 221.4 | 217.2 | 1.08 GB |
 
-Both runs used MLX 0.32.4 with a 1 GiB cache limit.
+Both runs used MLX 0.32.4 with a 1 GiB cache limit. The 8-bit model used less memory, while bf16 transcribed faster on this Mac.
 
 [Benchmark and reproduction notes (Japanese)](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-12-18-haas-ja-v1.5.md) · [Inference code](https://github.com/basyauma-tech/haas-ja-local)
 
@@ -243,7 +243,7 @@ The evaluation tags above link to per-file byte counts and SHA-256 checksums, be
 
 Audio is converted to 16 kHz mono. Recordings longer than 30 seconds are split near quiet points. A cut in the middle of speech can reduce accuracy. Check overlapping speech, noise and proper names carefully.
 
-With 150 FLEURS utterances, strict CER was 3.52% when transcribed one at a time and 4.91% when joined into one 33.8-minute recording and split automatically.
+With MLX bf16 on 150 FLEURS utterances, strict CER was 3.52% when transcribed one at a time and 4.91% when joined into one 33.8-minute recording and split automatically.
 
 This implementation processes one file at a time. Timestamps refer to tokens at 80 ms intervals. Of the functions of Haas-ja-v1.5, it supports offline transcription in both output styles. Focus mode (following one enrolled speaker), streaming recognition and custom vocabulary are unsupported; the source model’s official implementation provides them.
 
