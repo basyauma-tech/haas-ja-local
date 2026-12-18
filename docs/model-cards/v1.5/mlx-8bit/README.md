@@ -106,7 +106,7 @@ Apple M5 Max（128 GB）、macOS 27.2、Python 3.12.15での測定です。FLEUR
 | MLX bf16 | Metal | 244.9 | 244.6 | 1.58 GB |
 | MLX 8bit | Metal | 221.4 | 217.2 | 1.08 GB |
 
-MLX 0.32.4で、キャッシュ上限を1 GiBにそろえた比較です。
+MLX 0.32.4で、キャッシュ上限を1 GiBにそろえた比較です。8bit版は必要なメモリが少なく、このMacではbf16版のほうが高速でした。
 
 [測定条件と再現手順](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-12-18-haas-ja-v1.5.md) · [推論コード](https://github.com/basyauma-tech/haas-ja-local)
 
@@ -223,7 +223,7 @@ We measured single-utterance inference on an Apple M5 Max with 128 GB of memory,
 | MLX bf16 | Metal | 244.9 | 244.6 | 1.58 GB |
 | MLX 8bit | Metal | 221.4 | 217.2 | 1.08 GB |
 
-Both runs used MLX 0.32.4 with a 1 GiB cache limit.
+Both runs used MLX 0.32.4 with a 1 GiB cache limit. The 8-bit model used less memory, while bf16 transcribed faster on this Mac.
 
 [Benchmark and reproduction notes (Japanese)](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-12-18-haas-ja-v1.5.md) · [Inference code](https://github.com/basyauma-tech/haas-ja-local)
 
