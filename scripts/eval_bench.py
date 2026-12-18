@@ -20,6 +20,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import time
@@ -96,7 +97,10 @@ def evaluate_subset(
     summary = {
         "subset": subset,
         "cer": cer,
-        "published": benchlib.published_delta(subset, cer["cer_strict"]) if args.limit is None else None,
+        # 公表値の幅はHaas-ja-v1.0のもの。v1.5にはasr-ja-bench v1.1での公表値が無い
+        "published": benchlib.published_delta(subset, cer["cer_strict"])
+        if args.limit is None and backend.config.source_repo.endswith("Haas-ja-v1.0")
+        else None,
         "n_utterances": len(utterances),
         "n_longform": n_longform,
         "longform_threshold_seconds": threshold,
@@ -122,6 +126,9 @@ def main(argv: Sequence[str] | None = None, *, cer_fn: CerFn | None = None) -> i
     parser.add_argument("--subset", nargs="+", required=True, help="subset names (<subset>.jsonl in --bench)")
     parser.add_argument("--out", type=Path, required=True, help="output directory")
     parser.add_argument("--limit", type=int, help="only the first N utterances of each subset")
+    parser.add_argument("--beam-width", type=int, choices=range(1, 17), help="MLX token beam width (1 = greedy)")
+    parser.add_argument("--mode", help="output style of Haas-ja-v1.5 (verbatim / intended)")
+    parser.add_argument("--frame-ensemble", action=argparse.BooleanOptionalAction, help="MLX three-view encoder")
     parser.add_argument("--longform-threshold", type=float, default=30.0, help="seconds (default 30)")
     args = parser.parse_args(argv)
 
@@ -131,6 +138,27 @@ def main(argv: Sequence[str] | None = None, *, cer_fn: CerFn | None = None) -> i
         scorer = {"scorer": getattr(cer_fn, "__name__", "custom")}
     backend, tokenizer = benchlib.load_backend(args.model, args.backend, variant=args.variant, threads=args.threads)
     env = benchlib.environment(backend, args.backend, args.model, variant=args.variant, threads=args.threads)
+    if args.beam_width is not None:
+        if args.backend != "mlx" or args.beam_width > backend.config.vocab_size + 1:
+            parser.error("beam width requires MLX and cannot exceed vocabulary size")
+        backend.beam_width = args.beam_width
+    if args.mode is not None:
+        backend.set_mode(args.mode)
+    env["source_repo"] = backend.config.source_repo
+    if backend.config.modes:
+        env["mode"] = backend.mode
+    if args.frame_ensemble is not None:
+        if args.backend != "mlx":
+            parser.error("frame ensemble requires MLX")
+        backend.frame_ensemble = args.frame_ensemble
+    if args.backend == "mlx":
+        env["beam_width"] = backend.beam_width
+        env["frame_ensemble"] = backend.frame_ensemble
+        weights = Path(args.model) / "model.safetensors"
+        if weights.is_file():
+            with weights.open("rb") as f:
+                env["weights_sha256"] = hashlib.file_digest(f, "sha256").hexdigest()
+            env["weights_bytes"] = weights.stat().st_size
     summaries = []
     for subset in args.subset:
         s = evaluate_subset(backend, tokenizer, args.bench, subset, args.out / subset, args, env, cer_fn, scorer)

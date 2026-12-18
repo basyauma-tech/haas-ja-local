@@ -65,6 +65,10 @@ def model_config_yaml(config: HaasConfig) -> str:
         f"{durations}"
         "  greedy:\n"
         f"    max_symbols: {c.max_symbols}\n"
+    ) + (
+        f"mode_tags:\n  default: {c.default_mode}\n  tags:\n" + "".join(f"  - {t}\n" for t in c.mode_tags)
+        if c.mode_tags
+        else ""
     )
 
 
@@ -168,6 +172,34 @@ def parity_nemo(parity_config, tiny_tokenizer_model, tmp_path_factory):
         "./model_weights.ckpt": weights.getvalue(),
     }
     return write_nemo(tmp_path_factory.mktemp("parity") / "parity.nemo", members)
+
+
+@pytest.fixture(scope="session")
+def modes_config(parity_config):
+    """Haas-ja-v1.5と同じくintendedモードを持つ構成。"""
+    return replace(parity_config, mode_tags=("intended",), source_repo="third-intelligence/Haas-ja-v1.5")
+
+
+@pytest.fixture(scope="session")
+def modes_nemo(modes_config, tiny_tokenizer_model, tmp_path_factory):
+    """v1.5形式のチェックポイント。モードのベクトルと、読まずに捨てる話者条件付けの重みを含む。"""
+    import torch
+
+    state_dict = make_state_dict(modes_config, seed=5)
+    for key, value in state_dict.items():
+        if value.is_floating_point() and not key.endswith("running_var") and not key.startswith("preprocessor."):
+            state_dict[key] = value * 5
+    state_dict["speaker_embedder.net.stem.weight"] = torch.zeros(2, 2)
+    state_dict["speaker_embedder.net.stem.num_batches_tracked"] = torch.tensor(0)
+    state_dict["speaker_modulation.proj.0.weight"] = torch.zeros(2 * modes_config.d_model, 4)
+    weights = io.BytesIO()
+    torch.save(state_dict, weights)
+    members = {
+        TOKENIZER_MEMBER: tiny_tokenizer_model,
+        "./model_config.yaml": model_config_yaml(modes_config).encode("utf-8"),
+        "./model_weights.ckpt": weights.getvalue(),
+    }
+    return write_nemo(tmp_path_factory.mktemp("modes") / "modes.nemo", members)
 
 
 @pytest.fixture

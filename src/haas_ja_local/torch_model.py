@@ -16,7 +16,7 @@ import torch.nn.functional as F
 from torch import nn
 
 from haas_ja_local.architecture import KDA_L2_EPS, KDA_RMS_EPS, LAYER_NORM_EPS, subsampling_stages
-from haas_ja_local.config import HaasConfig
+from haas_ja_local.config import HaasConfig, check_mode
 from haas_ja_local.decode import Backend
 from haas_ja_local.nemo_checkpoint import NemoCheckpoint, read_nemo
 from haas_ja_local.tokenizer import Tokenizer
@@ -305,6 +305,8 @@ class KDAPredictionNetwork(nn.Module):
         self.config = config
         self.embed = nn.Embedding(config.vocab_size + 1, config.pred_hidden)
         self.dec_rnn = _KDAStack(config)
+        # 選択中のモードのベクトル[P]。既定のモードとv1.0ではNone（何も足さない）
+        self.mode_term: torch.Tensor | None = None
 
     @property
     def _sizes(self) -> tuple[int, int]:
@@ -336,7 +338,10 @@ class KDAPredictionNetwork(nn.Module):
         self, token: torch.Tensor, rec: torch.Tensor, conv: torch.Tensor
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         """token [B]、rec・conv [L,B,W] → (g [B,P], rec', conv')。"""
-        x = self.embed(token).unsqueeze(1)  # [B,1,P]
+        x = self.embed(token)
+        if self.mode_term is not None:
+            x = x + self.mode_term.to(x.dtype)  # 上流と同じくemb(y) + m。SOS（blank）にも足す
+        x = x.unsqueeze(1)  # [B,1,P]
         new_rec, new_conv = [], []
         for i, (layer, norm) in enumerate(zip(self.dec_rnn.layers, self.dec_rnn.norms, strict=True)):
             s, caches = self._unpack(rec[i], conv[i])
@@ -384,6 +389,12 @@ class _Preprocessor(nn.Module):
         self.featurizer = _Featurizer(config)
 
 
+class _ModeTags(nn.Module):
+    def __init__(self, config: HaasConfig) -> None:
+        super().__init__()
+        self.prednet_term = nn.Parameter(torch.zeros(len(config.mode_tags), config.pred_hidden))
+
+
 class HaasTorch(nn.Module, Backend):
     """Backendの実装。encodeはnumpyのmelを受けてTensor [T',d_model]を返し、stepはnumpyのlogitsを返す。"""
 
@@ -394,6 +405,18 @@ class HaasTorch(nn.Module, Backend):
         self.encoder = ConformerEncoder(config)
         self.decoder = _Decoder(config)
         self.joint = Joint(config)
+        if config.mode_tags:
+            self.mode_tags = _ModeTags(config)
+        self.mode = config.default_mode
+
+    def set_mode(self, mode: str) -> None:
+        """出力スタイルを選ぶ（config.modesのどれか）。"""
+        check_mode(self.config, mode)
+        tags = self.config.mode_tags
+        self.decoder.prediction.mode_term = (
+            None if mode == self.config.default_mode else self.mode_tags.prednet_term[tags.index(mode)].detach().float()
+        )
+        self.mode = mode
 
     @property
     def window_np(self) -> np.ndarray:

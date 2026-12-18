@@ -15,7 +15,7 @@ try:
 except ImportError as e:  # pragma: no cover - onnxはextra
     raise ImportError("the onnx backend needs onnxruntime: pip install 'haas-ja-local[onnx]'") from e
 
-from haas_ja_local.config import HaasConfig
+from haas_ja_local.config import HaasConfig, check_mode
 from haas_ja_local.decode import Backend
 
 VARIANTS = ("fp32", "int8")
@@ -49,6 +49,21 @@ class HaasONNX(Backend):
         self.window_np = window
         self.fb_np = fb
         self.variant = variant
+        self.mode = config.default_mode
+        self._decoders = {config.default_mode: decoder}
+        self._variant_dir: Path | None = None
+        self._threads: int | None = None
+
+    def set_mode(self, mode: str) -> None:
+        """出力スタイルを選ぶ（config.modesのどれか）。既定以外はdecoder_joint_<mode>.onnxを初回に読む。"""
+        check_mode(self.config, mode)
+        if mode not in self._decoders:
+            path = None if self._variant_dir is None else self._variant_dir / f"decoder_joint_{mode}.onnx"
+            if path is None or not path.is_file():
+                raise FileNotFoundError(f"ONNX decoder for mode {mode!r} not found: {path}")
+            self._decoders[mode] = _session(path, self._threads)
+        self.decoder = self._decoders[mode]
+        self.mode = mode
 
     @property
     def sessions(self) -> tuple[ort.InferenceSession, ort.InferenceSession]:
@@ -84,7 +99,9 @@ class HaasONNX(Backend):
             )
         encoder = _session(sub / ENCODER_FILE, threads)
         decoder = _session(sub / DECODER_FILE, threads)
-        return cls(config, encoder, decoder, window, fb, variant)
+        backend = cls(config, encoder, decoder, window, fb, variant)
+        backend._variant_dir, backend._threads = sub, threads
+        return backend
 
     def encode(self, mel: np.ndarray, n_frames: int) -> np.ndarray:
         if n_frames <= 0:

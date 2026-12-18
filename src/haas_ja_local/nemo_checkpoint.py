@@ -96,6 +96,9 @@ def expected_shapes(config: HaasConfig) -> dict[str, tuple[int, ...]]:
     shapes["decoder.prediction.dec_rnn.final_norm.weight"] = (p,)
     shapes["decoder.prediction.dec_rnn.final_norm.bias"] = (p,)
 
+    if c.mode_tags:
+        shapes["mode_tags.prednet_term"] = (len(c.mode_tags), p)
+
     n_outputs = c.vocab_size + 1 + len(c.durations)
     shapes.update(
         {
@@ -108,6 +111,11 @@ def expected_shapes(config: HaasConfig) -> dict[str, tuple[int, ...]]:
         }
     )
     return shapes
+
+
+# v1.5の話者条件付け（フォーカスモード）の重み。このパッケージは話者条件なしの経路だけを実装するので読まない。
+# 話者の埋め込みを渡さないとき、上流のモデルもこれらを使わない
+UNUSED_PREFIXES = ("speaker_embedder.", "speaker_modulation.")
 
 
 def expected_keys(config: HaasConfig) -> frozenset[str]:
@@ -136,6 +144,7 @@ def read_nemo(path: Path) -> NemoCheckpoint:
         assert weights is not None
         with weights:
             state_dict = torch.load(weights, map_location="cpu", weights_only=True)
+    state_dict = {k: v for k, v in state_dict.items() if not k.startswith(UNUSED_PREFIXES)}
 
     config = replace(HaasConfig.from_model_config_yaml(config_text), source_sha256=sha256)
     return NemoCheckpoint(config=config, state_dict=dict(state_dict), tokenizer_model=tokenizer_model, sha256=sha256)

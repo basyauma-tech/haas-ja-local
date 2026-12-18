@@ -34,6 +34,7 @@ MLX_LAYOUT: tuple[tuple[str, str], ...] = (
     (r"encoder\.layers\.\d+\.conv\.(pointwise_conv1|pointwise_conv2|depthwise_conv)\.weight", "conv1d"),
     (r"decoder\.prediction\.dec_rnn\.layers\.\d+\.[qkv]_conv1d\.weight", "conv1d"),
     (r"(preprocessor|encoder|decoder|joint)\.[A-Za-z0-9_.]+", "direct"),
+    (r"mode_tags\.prednet_term", "direct"),
 )
 
 _PERMUTATIONS = {"conv2d": (0, 2, 3, 1), "conv1d": (0, 2, 1)}
@@ -107,11 +108,11 @@ def to_mlx_state_dict(state_dict: dict[str, torch.Tensor], config: HaasConfig) -
     extra = sorted(set(state_dict) - set(shapes))
     missing = sorted(set(shapes) - set(state_dict))
     if extra or missing:
-        raise ValueError(f"checkpoint keys do not match Haas-ja-v1.0: extra={extra}, missing={missing}")
+        raise ValueError(f"checkpoint keys do not match the Haas-ja layout: extra={extra}, missing={missing}")
     wrong = sorted(k for k, v in state_dict.items() if tuple(v.shape) != shapes[k])
     if wrong:
         detail = ", ".join(f"{k}: {tuple(state_dict[k].shape)} != {shapes[k]}" for k in wrong)
-        raise ValueError(f"checkpoint shapes do not match Haas-ja-v1.0: {detail}")
+        raise ValueError(f"checkpoint shapes do not match the Haas-ja layout: {detail}")
 
     out: dict[str, torch.Tensor] = {}
     for key, value in state_dict.items():

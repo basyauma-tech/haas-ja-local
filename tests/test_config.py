@@ -25,7 +25,8 @@ def test_json_has_all_fields_and_durations_as_list(tmp_path):
     data = json.loads((tmp_path / "config.json").read_text(encoding="utf-8"))
     assert data["durations"] == [0, 1, 2, 3, 4]
     # quantizationは量子化版にだけ書く（bf16版・ONNX版のconfig.jsonは従来と同じ）
-    assert set(data) == set(HaasConfig.__dataclass_fields__) - {"quantization"}
+    optional = {"quantization", "mobile_format", "beam_width", "frame_ensemble", "default_mode", "mode_tags"}
+    assert set(data) == set(HaasConfig.__dataclass_fields__) - optional
 
 
 def test_quantization_json_roundtrip(tmp_path):

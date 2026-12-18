@@ -37,7 +37,7 @@ except ImportError as e:  # pragma: no cover - mlxはmacOSのextra
     raise ImportError("the mlx backend needs mlx (Apple Silicon macOS): pip install 'haas-ja-local[mlx]'") from e
 
 from haas_ja_local.architecture import KDA_L2_EPS, KDA_RMS_EPS, LAYER_NORM_EPS, encoded_length, subsampling_stages
-from haas_ja_local.config import HaasConfig, QuantizationConfig
+from haas_ja_local.config import HaasConfig, QuantizationConfig, check_mode
 from haas_ja_local.decode import Backend
 
 # ---------------------------------------------------------------------------
@@ -235,6 +235,9 @@ class ConformerEncoder(nn.Module):
         x = x * math.sqrt(self.config.d_model)  # xscaling
         for layer in self.layers:
             x = layer(x, pos_emb)
+            if self.config.mobile_format:
+                # Bound live temporary weight buffers to one Conformer block.
+                mx.eval(x)
         return x
 
 
@@ -334,6 +337,8 @@ class KDAPredictionNetwork(nn.Module):
         self.config = config
         self.embed = nn.Embedding(config.vocab_size + 1, config.pred_hidden)
         self.dec_rnn = _KDAStack(config)
+        # 選択中のモードのベクトル[P]。既定のモードとv1.0ではNone。名前が"_"で始まるのでパラメータには数えられない
+        self._mode_term: mx.array | None = None
 
     def _sizes(self) -> tuple[int, int]:
         c = self.config
@@ -359,6 +364,8 @@ class KDAPredictionNetwork(nn.Module):
     def __call__(self, token: mx.array, rec: mx.array, conv: mx.array) -> tuple[mx.array, mx.array, mx.array]:
         """token [B]、rec・conv [L,B,W] → (g [B,P], rec', conv')。"""
         x = self.embed(token)  # [B,P]
+        if self._mode_term is not None:
+            x = x + self._mode_term  # 上流と同じくemb(y) + m。SOS（blank）にも足す
         new_rec, new_conv = [], []
         for i, (layer, norm) in enumerate(zip(self.dec_rnn.layers, self.dec_rnn.norms, strict=True)):
             s, caches = self._unpack(rec[i], conv[i])
@@ -410,6 +417,12 @@ class _Preprocessor(nn.Module):
         self.featurizer = _Featurizer(config)
 
 
+class _ModeTags(nn.Module):
+    def __init__(self, config: HaasConfig) -> None:
+        super().__init__()
+        self.prednet_term = mx.zeros((len(config.mode_tags), config.pred_hidden))
+
+
 class HaasModule(nn.Module):
     """重みの木。キーは元チェックポイントと同じ（num_batches_trackedを除く）。"""
 
@@ -419,6 +432,8 @@ class HaasModule(nn.Module):
         self.encoder = ConformerEncoder(config)
         self.decoder = _Decoder(config)
         self.joint = Joint(config)
+        if config.mode_tags:
+            self.mode_tags = _ModeTags(config)
 
 
 def quantize_linear_layers(module: nn.Module, quantization: QuantizationConfig) -> None:
@@ -449,7 +464,7 @@ def _weight_dtype(key: str, compute_dtype: mx.Dtype) -> mx.Dtype:
 
 def _cast_weight(key: str, value: mx.array, compute_dtype: mx.Dtype) -> mx.array:
     """浮動小数点の重みは_weight_dtypeへ変える。量子化した重み（uint32に詰めた値）は変えない。"""
-    if not mx.issubdtype(value.dtype, mx.floating):
+    if not mx.issubdtype(value.dtype, mx.floating) or key.endswith((".row", ".col")):
         return value
     return value.astype(_weight_dtype(key, compute_dtype))
 
@@ -472,9 +487,21 @@ class HaasMLX(Backend):
         self.config = config
         self.module = module
         self.compute_dtype = compute_dtype
+        self.beam_width = config.beam_width
+        self.frame_ensemble = config.frame_ensemble
         featurizer = module.preprocessor.featurizer
         self.window_np = np.array(featurizer.window.astype(mx.float32))
         self.fb_np = np.array(featurizer.fb.astype(mx.float32))[0]
+        self.mode = config.default_mode
+
+    def set_mode(self, mode: str) -> None:
+        """出力スタイルを選ぶ（config.modesのどれか）。"""
+        check_mode(self.config, mode)
+        term = None
+        if mode != self.config.default_mode:
+            term = self.module.mode_tags.prednet_term[self.config.mode_tags.index(mode)].astype(mx.float32)
+        self.module.decoder.prediction._mode_term = term
+        self.mode = mode
 
     @classmethod
     def load(
@@ -483,6 +510,7 @@ class HaasMLX(Backend):
         *,
         compute_dtype: mx.Dtype = mx.bfloat16,
         cache_limit_bytes: int | None = DEFAULT_CACHE_LIMIT,
+        compact: bool = True,
     ) -> HaasMLX:
         """convert-mlxが書いたディレクトリ（config.json・model.safetensors）を読む。
 
@@ -499,6 +527,12 @@ class HaasMLX(Backend):
         if config.quantization is not None:
             quantize_linear_layers(module, config.quantization)
         weights = mx.load(str(model_dir / "model.safetensors"))
+        if any(k.endswith(".codes") for k in weights):
+            from haas_ja_local.mobile import prepare_encoder, restore
+
+            if config.mobile_format:
+                prepare_encoder(module, weights, compact and compute_dtype == mx.bfloat16)
+            restore(weights)
         module.load_weights([(k, _cast_weight(k, v, compute_dtype)) for k, v in weights.items()], strict=True)
         module.eval()
         mx.eval(module.parameters())
@@ -509,8 +543,14 @@ class HaasMLX(Backend):
     def encode(self, mel: np.ndarray, n_frames: int) -> mx.array:
         if n_frames <= 0:
             return mx.zeros((0, self.config.d_model), dtype=self.compute_dtype)
-        x = mx.array(np.ascontiguousarray(mel, dtype=np.float32)).astype(self.compute_dtype)
-        enc = self.module.encoder(x.T[None], n_frames)[0]
+        # Shift the input by ±20 ms within the 80 ms encoder stride.
+        inputs = mel.T[None]
+        if self.frame_ensemble:
+            padded = np.pad(mel, ((0, 0), (2, 2)), mode="edge")
+            inputs = np.stack([padded[:, offset : offset + mel.shape[1]].T for offset in (4, 2, 0)])
+        x = mx.array(np.ascontiguousarray(inputs, dtype=np.float32)).astype(self.compute_dtype)
+        views = self.module.encoder(x, n_frames)
+        enc = mx.mean(views.astype(mx.float32), axis=0) if self.frame_ensemble else views[0]
         mx.eval(enc)
         return enc
 

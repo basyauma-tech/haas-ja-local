@@ -100,20 +100,40 @@ def load_model(
 def _decode_chunk(backend: Backend, audio: np.ndarray) -> list[TimedToken]:
     if len(audio) < backend.config.hop_length:
         return []
+    if getattr(backend.config, "mobile_format", None) and not np.any(audio):
+        # Avoid predicting speech from an all-zero buffer. No energy threshold on quiet speech.
+        return []
     mel, n_frames = log_mel(audio, backend.window_np, backend.fb_np, backend.config)
     if n_frames == 0:
         return []
-    return greedy_tdt(backend, backend.encode(mel, n_frames))
+    encoded = backend.encode(mel, n_frames)
+    if getattr(backend, "beam_width", 1) > 1:
+        from haas_ja_local.mobile_beam import beam_tdt
+
+        return beam_tdt(backend, encoded, backend.beam_width)
+    return greedy_tdt(backend, encoded)
 
 
 def transcribe(
-    backend: Backend, tokenizer: Tokenizer, audio: np.ndarray, *, longform_threshold_seconds: float = 30.0
+    backend: Backend,
+    tokenizer: Tokenizer,
+    audio: np.ndarray,
+    *,
+    longform_threshold_seconds: float = 30.0,
+    mode: str | None = None,
 ) -> Transcript:
     """16kHzモノラルの音声を書き起こす。
 
     longform_threshold_seconds以下なら1回で認識する。超える場合はsplit_at_quiet_pointsで同じ長さを目安に
     分け、断片ごとに認識する。textは断片ごとにdecodeしてstripし、空文字で連結する。
+
+    mode: 出力スタイル（Haas-ja-v1.5の"verbatim"・"intended"）。指定するとバックエンドの設定を切り替え、
+    以後の呼び出しにも残る。Noneなら今の設定のまま。モードを持たないモデルに指定するとValueError。
     """
+    if mode is not None and mode != getattr(backend, "mode", None):
+        if not hasattr(backend, "set_mode"):
+            raise ValueError(f"mode={mode!r}, but this backend has no modes")
+        backend.set_mode(mode)
     sample_rate = backend.config.sample_rate
     if len(audio) <= longform_threshold_seconds * sample_rate:
         spans = [(0, len(audio))]
