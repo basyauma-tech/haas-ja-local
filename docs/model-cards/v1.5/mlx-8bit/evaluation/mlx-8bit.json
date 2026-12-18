@@ -1,0 +1,207 @@
+{
+  "tag": "mlx-8bit",
+  "repo_id": "basyauma-tech/Haas-ja-v1.5-mlx-8bit",
+  "model_revision": "9a586925b1663a7afa81fe225238b1b11a2e1e4e",
+  "model_bytes": 728175211,
+  "files": {
+    "model.safetensors": {
+      "bytes": 727882699,
+      "sha256": "036fdda0c4c060c54308fd3fece16ef4a2d5e6e441dcb9acadd86fcc78871265"
+    },
+    "config.json": {
+      "bytes": 793,
+      "sha256": "0931d0fb5f94d05bf6e8078a923f6dc3b3528ea75ff10f46d9628e147a6d13af"
+    },
+    "tokenizer.model": {
+      "bytes": 279608,
+      "sha256": "52c26a73ac9dcb40088efdbc1861739b7c2af2b2f20eb5ef365f6c8704c020bf"
+    },
+    "LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "NOTICE": {
+      "bytes": 753,
+      "sha256": "cafdef0733b9e151233634573a3c1f5dd5f1b6ee47a973c9fe1de83323043407"
+    }
+  },
+  "benchmark": "third-intelligence/asr-ja-bench",
+  "version": "v1.1",
+  "decoding": "greedy TDT, batch size 1",
+  "scorer": "jacer 1.2.0",
+  "mode": "verbatim",
+  "subsets": {
+    "fleurs": {
+      "utterances": 650,
+      "audio_seconds": 8511.12,
+      "metrics": {
+        "cer_strict": {
+          "substitutions": 727,
+          "deletions": 226,
+          "insertions": 148,
+          "reference_chars": 32668,
+          "errors": 1101,
+          "percent": 3.3702706011999513
+        },
+        "cer_flex": {
+          "substitutions": 588,
+          "deletions": 168,
+          "insertions": 122,
+          "reference_chars": 32668,
+          "errors": 878,
+          "percent": 2.68764540222848
+        },
+        "cer_kana": {
+          "substitutions": 435,
+          "deletions": 395,
+          "insertions": 170,
+          "reference_chars": 43434,
+          "errors": 1000,
+          "percent": 2.302343785974122
+        }
+      }
+    },
+    "jvnv": {
+      "utterances": 1375,
+      "audio_seconds": 11970.843625,
+      "metrics": {
+        "cer_strict": {
+          "substitutions": 1117,
+          "deletions": 605,
+          "insertions": 275,
+          "reference_chars": 48475,
+          "errors": 1997,
+          "percent": 4.119649303764827
+        },
+        "cer_flex": {
+          "substitutions": 683,
+          "deletions": 497,
+          "insertions": 239,
+          "reference_chars": 48475,
+          "errors": 1419,
+          "percent": 2.927282104177411
+        },
+        "cer_kana": {
+          "substitutions": 561,
+          "deletions": 507,
+          "insertions": 244,
+          "reference_chars": 59594,
+          "errors": 1312,
+          "percent": 2.2015639158304525
+        }
+      }
+    }
+  },
+  "accuracy_environment": {
+    "machine": "arm64",
+    "chip": "Apple M5 Max",
+    "memory_bytes": 137438953472,
+    "os": "macOS 27.2",
+    "python": "3.12.15",
+    "haas_ja_local": "0.1.0",
+    "git_commit": "4a3813206a7406ab7b84739a037aac2fc7fd4c63",
+    "git_dirty": false,
+    "versions": {
+      "mlx": "0.32.4",
+      "onnxruntime": "1.31.1",
+      "torch": "2.15.0",
+      "numpy": "2.5.4",
+      "jacer": "1.2.0",
+      "psutil": "7.2.2"
+    },
+    "source_sha256": "1c1f202b7d832883c6e12e4866ef90cf3d4c1e30a46ce4f0a4616b5b7c81289d",
+    "backend": "mlx",
+    "variant": null,
+    "threads": null,
+    "compute_dtype": "encoder mlx.core.bfloat16, decoder/joint mlx.core.float32",
+    "mlx_enable_tf32": "0",
+    "mlx_device": "Device(gpu, 0)",
+    "source_repo": "third-intelligence/Haas-ja-v1.5",
+    "mode": "verbatim",
+    "beam_width": 1,
+    "frame_ensemble": false,
+    "weights_sha256": "036fdda0c4c060c54308fd3fece16ef4a2d5e6e441dcb9acadd86fcc78871265",
+    "weights_bytes": 727882699
+  },
+  "other_modes": {
+    "intended": {
+      "subsets": {
+        "fleurs": {
+          "utterances": 650,
+          "audio_seconds": 8511.12,
+          "metrics": {
+            "cer_strict": {
+              "substitutions": 728,
+              "deletions": 226,
+              "insertions": 129,
+              "reference_chars": 32668,
+              "errors": 1083,
+              "percent": 3.31517080935472
+            },
+            "cer_flex": {
+              "substitutions": 590,
+              "deletions": 168,
+              "insertions": 103,
+              "reference_chars": 32668,
+              "errors": 861,
+              "percent": 2.635606709930207
+            },
+            "cer_kana": {
+              "substitutions": 433,
+              "deletions": 395,
+              "insertions": 150,
+              "reference_chars": 43434,
+              "errors": 978,
+              "percent": 2.2516922226826908
+            }
+          }
+        },
+        "jvnv": {
+          "utterances": 1375,
+          "audio_seconds": 11970.843625,
+          "metrics": {
+            "cer_strict": {
+              "substitutions": 1095,
+              "deletions": 747,
+              "insertions": 257,
+              "reference_chars": 48475,
+              "errors": 2099,
+              "percent": 4.330067044868489
+            },
+            "cer_flex": {
+              "substitutions": 664,
+              "deletions": 641,
+              "insertions": 222,
+              "reference_chars": 48475,
+              "errors": 1527,
+              "percent": 3.150077359463641
+            },
+            "cer_kana": {
+              "substitutions": 534,
+              "deletions": 653,
+              "insertions": 222,
+              "reference_chars": 59594,
+              "errors": 1409,
+              "percent": 2.364331979729503
+            }
+          }
+        }
+      },
+      "git_commit": "4a3813206a7406ab7b84739a037aac2fc7fd4c63"
+    }
+  },
+  "speed_runs": [
+    {
+      "subset": "fleurs",
+      "n_utterances": 647,
+      "n_warmup_excluded": 3,
+      "audio_seconds": 8473.62,
+      "processing_seconds": 38.2721787090195,
+      "rtfx_total": 221.40417101478067,
+      "rtfx_median": 217.17777446517906,
+      "peak_rss_bytes": 1083621376,
+      "threads": null,
+      "code_revision": "4a3813206a7406ab7b84739a037aac2fc7fd4c63"
+    }
+  ]
+}

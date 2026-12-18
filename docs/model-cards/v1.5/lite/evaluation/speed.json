@@ -1,0 +1,3296 @@
+{
+  "subset": "fleurs",
+  "model_load_seconds": 2.7913871250057127,
+  "n_utterances": 647,
+  "n_warmup_excluded": 3,
+  "audio_seconds": 8473.62,
+  "processing_seconds": 54.208515795951826,
+  "rtfx_total": 156.31529245138995,
+  "rtfx_median": 155.2046510299358,
+  "rtfx_mean": 155.7100202463553,
+  "seconds_per_utterance_median": 0.08018354200612521,
+  "peak_rss_bytes": 1010515968,
+  "peak_rss_source": "resource.getrusage(RUSAGE_SELF).ru_maxrss",
+  "peak_rss_bytes_after_load": 723156992,
+  "conditions": "batch 1, one utterance at a time, warm-up excluded, audio loading excluded",
+  "per_utterance": [
+    {
+      "id": "10020345318418093976",
+      "audio_seconds": 10.44,
+      "processing_seconds": 0.10853825000231154
+    },
+    {
+      "id": "10086073819084529371",
+      "audio_seconds": 14.22,
+      "processing_seconds": 0.0859327910002321
+    },
+    {
+      "id": "10112379500600537933",
+      "audio_seconds": 12.84,
+      "processing_seconds": 0.09894720900047105
+    },
+    {
+      "id": "10174984673310355687",
+      "audio_seconds": 12.54,
+      "processing_seconds": 0.07968795899796532
+    },
+    {
+      "id": "10193386983118883224",
+      "audio_seconds": 12.06,
+      "processing_seconds": 0.07048558300448349
+    },
+    {
+      "id": "10203675650837159328",
+      "audio_seconds": 6.96,
+      "processing_seconds": 0.04768145900015952
+    },
+    {
+      "id": "10214476888438240131",
+      "audio_seconds": 8.88,
+      "processing_seconds": 0.06117791699944064
+    },
+    {
+      "id": "10228875750894489453",
+      "audio_seconds": 12.96,
+      "processing_seconds": 0.08487058400351088
+    },
+    {
+      "id": "10256418415643044307",
+      "audio_seconds": 9.48,
+      "processing_seconds": 0.06643470800190698
+    },
+    {
+      "id": "10281646305484957883",
+      "audio_seconds": 9.66,
+      "processing_seconds": 0.06588183299754746
+    },
+    {
+      "id": "10300959819649327821",
+      "audio_seconds": 11.94,
+      "processing_seconds": 0.07756979099940509
+    },
+    {
+      "id": "1030930262884292674",
+      "audio_seconds": 14.04,
+      "processing_seconds": 0.10385154200048419
+    },
+    {
+      "id": "10362598397973084151",
+      "audio_seconds": 15.06,
+      "processing_seconds": 0.1008165840030415
+    },
+    {
+      "id": "1036356791308610933",
+      "audio_seconds": 10.08,
+      "processing_seconds": 0.06363141699694097
+    },
+    {
+      "id": "10401481013809636276",
+      "audio_seconds": 11.76,
+      "processing_seconds": 0.0700420840003062
+    },
+    {
+      "id": "10413033184319592580",
+      "audio_seconds": 18.3,
+      "processing_seconds": 0.09945783400326036
+    },
+    {
+      "id": "10440318583992984584",
+      "audio_seconds": 18.6,
+      "processing_seconds": 0.11127045899775112
+    },
+    {
+      "id": "10447557607007750141",
+      "audio_seconds": 18.3,
+      "processing_seconds": 0.10701308300485834
+    },
+    {
+      "id": "10457758295680448532",
+      "audio_seconds": 11.88,
+      "processing_seconds": 0.07476370799849974
+    },
+    {
+      "id": "10460389341605783008",
+      "audio_seconds": 12.42,
+      "processing_seconds": 0.08470916700025555
+    },
+    {
+      "id": "10476284249516566719",
+      "audio_seconds": 11.76,
+      "processing_seconds": 0.07804054199368693
+    },
+    {
+      "id": "10508563126832413352",
+      "audio_seconds": 15.0,
+      "processing_seconds": 0.09607400000095367
+    },
+    {
+      "id": "10595483280529141687",
+      "audio_seconds": 8.4,
+      "processing_seconds": 0.05705212499742629
+    },
+    {
+      "id": "10683203810610128933",
+      "audio_seconds": 8.22,
+      "processing_seconds": 0.054286708997096866
+    },
+    {
+      "id": "10710420115318518641",
+      "audio_seconds": 14.46,
+      "processing_seconds": 0.09013754199986579
+    },
+    {
+      "id": "10728607480570481117",
+      "audio_seconds": 9.9,
+      "processing_seconds": 0.06945341699611163
+    },
+    {
+      "id": "10746508960655553792",
+      "audio_seconds": 8.1,
+      "processing_seconds": 0.06232774999807589
+    },
+    {
+      "id": "10770212904668726521",
+      "audio_seconds": 11.76,
+      "processing_seconds": 0.08110700000543147
+    },
+    {
+      "id": "10772833950120547925",
+      "audio_seconds": 11.64,
+      "processing_seconds": 0.07309366700064857
+    },
+    {
+      "id": "10778761596814084242",
+      "audio_seconds": 11.88,
+      "processing_seconds": 0.08220575000450481
+    },
+    {
+      "id": "10781591397234148217",
+      "audio_seconds": 15.18,
+      "processing_seconds": 0.09465649999765446
+    },
+    {
+      "id": "10930212786007012251",
+      "audio_seconds": 10.68,
+      "processing_seconds": 0.0678230830017128
+    },
+    {
+      "id": "1093334804512710473",
+      "audio_seconds": 18.48,
+      "processing_seconds": 0.10591787500015926
+    },
+    {
+      "id": "10944803082099949565",
+      "audio_seconds": 20.76,
+      "processing_seconds": 0.10917016600433271
+    },
+    {
+      "id": "10969509778910365671",
+      "audio_seconds": 10.8,
+      "processing_seconds": 0.07094329200481297
+    },
+    {
+      "id": "10993407044765711136",
+      "audio_seconds": 16.44,
+      "processing_seconds": 0.0935644169949228
+    },
+    {
+      "id": "1100824364670689611",
+      "audio_seconds": 9.3,
+      "processing_seconds": 0.05962837499828311
+    },
+    {
+      "id": "11038445467160388040",
+      "audio_seconds": 15.6,
+      "processing_seconds": 0.08591066700319061
+    },
+    {
+      "id": "11057063102259415865",
+      "audio_seconds": 17.46,
+      "processing_seconds": 0.10265733300184365
+    },
+    {
+      "id": "11111871579326016200",
+      "audio_seconds": 17.94,
+      "processing_seconds": 0.09308808299829252
+    },
+    {
+      "id": "11129391205542167306",
+      "audio_seconds": 17.82,
+      "processing_seconds": 0.10676475000218488
+    },
+    {
+      "id": "11136364513873191636",
+      "audio_seconds": 11.52,
+      "processing_seconds": 0.07069754199619638
+    },
+    {
+      "id": "11142098240457961087",
+      "audio_seconds": 11.1,
+      "processing_seconds": 0.06884841699502431
+    },
+    {
+      "id": "11160903593055178935",
+      "audio_seconds": 18.66,
+      "processing_seconds": 0.10101970899995649
+    },
+    {
+      "id": "11179370060482213220",
+      "audio_seconds": 13.86,
+      "processing_seconds": 0.08062370799598284
+    },
+    {
+      "id": "11226361286302510768",
+      "audio_seconds": 13.5,
+      "processing_seconds": 0.08376133399724495
+    },
+    {
+      "id": "11241695122085346615",
+      "audio_seconds": 14.7,
+      "processing_seconds": 0.09421037499851082
+    },
+    {
+      "id": "11258446014622421491",
+      "audio_seconds": 9.72,
+      "processing_seconds": 0.0616212090026238
+    },
+    {
+      "id": "11277998077872294009",
+      "audio_seconds": 10.86,
+      "processing_seconds": 0.07382341599441133
+    },
+    {
+      "id": "11308293308024967180",
+      "audio_seconds": 15.18,
+      "processing_seconds": 0.07690875000116648
+    },
+    {
+      "id": "11341239153936752827",
+      "audio_seconds": 6.42,
+      "processing_seconds": 0.04957470800582087
+    },
+    {
+      "id": "11349680767362432921",
+      "audio_seconds": 15.06,
+      "processing_seconds": 0.09120450000045821
+    },
+    {
+      "id": "11354811853117839821",
+      "audio_seconds": 13.14,
+      "processing_seconds": 0.07803062500170199
+    },
+    {
+      "id": "11359030312765783730",
+      "audio_seconds": 10.38,
+      "processing_seconds": 0.0619461250025779
+    },
+    {
+      "id": "11411683150648548702",
+      "audio_seconds": 14.34,
+      "processing_seconds": 0.09056041700387141
+    },
+    {
+      "id": "11424574386275194933",
+      "audio_seconds": 18.96,
+      "processing_seconds": 0.11356099999829894
+    },
+    {
+      "id": "11428890487331938751",
+      "audio_seconds": 7.62,
+      "processing_seconds": 0.059976415999699384
+    },
+    {
+      "id": "11435168072299453493",
+      "audio_seconds": 12.18,
+      "processing_seconds": 0.07779966700036312
+    },
+    {
+      "id": "11489399237032065700",
+      "audio_seconds": 8.88,
+      "processing_seconds": 0.05706179199478356
+    },
+    {
+      "id": "11513130081392489537",
+      "audio_seconds": 24.48,
+      "processing_seconds": 0.15000316700024996
+    },
+    {
+      "id": "11565913617656369384",
+      "audio_seconds": 11.22,
+      "processing_seconds": 0.0777209590014536
+    },
+    {
+      "id": "11591703190389301440",
+      "audio_seconds": 13.8,
+      "processing_seconds": 0.08978079199732747
+    },
+    {
+      "id": "11598148449159925038",
+      "audio_seconds": 13.68,
+      "processing_seconds": 0.07799595799588133
+    },
+    {
+      "id": "11627848045075282864",
+      "audio_seconds": 15.24,
+      "processing_seconds": 0.1087181250040885
+    },
+    {
+      "id": "11634744776139710083",
+      "audio_seconds": 13.98,
+      "processing_seconds": 0.08758074999786913
+    },
+    {
+      "id": "11636615039844729151",
+      "audio_seconds": 10.92,
+      "processing_seconds": 0.06370641700050328
+    },
+    {
+      "id": "11636650127940796108",
+      "audio_seconds": 12.96,
+      "processing_seconds": 0.08315033299732022
+    },
+    {
+      "id": "11654328233864473049",
+      "audio_seconds": 9.9,
+      "processing_seconds": 0.06781545800185995
+    },
+    {
+      "id": "11659940114382257334",
+      "audio_seconds": 11.94,
+      "processing_seconds": 0.08633749999717111
+    },
+    {
+      "id": "1166557209541388763",
+      "audio_seconds": 16.38,
+      "processing_seconds": 0.10152791700238595
+    },
+    {
+      "id": "11667183383842918133",
+      "audio_seconds": 13.62,
+      "processing_seconds": 0.10406466700078454
+    },
+    {
+      "id": "11679765674808254522",
+      "audio_seconds": 16.14,
+      "processing_seconds": 0.0961405839989311
+    },
+    {
+      "id": "11688140237357537206",
+      "audio_seconds": 16.92,
+      "processing_seconds": 0.09697145800600993
+    },
+    {
+      "id": "11711375377447019354",
+      "audio_seconds": 12.9,
+      "processing_seconds": 0.08708962499804329
+    },
+    {
+      "id": "1172545540728635150",
+      "audio_seconds": 13.68,
+      "processing_seconds": 0.09351766599866096
+    },
+    {
+      "id": "11728507178922830420",
+      "audio_seconds": 11.04,
+      "processing_seconds": 0.05954566699801944
+    },
+    {
+      "id": "11761969356427589981",
+      "audio_seconds": 13.14,
+      "processing_seconds": 0.08054783300030977
+    },
+    {
+      "id": "1177380415303937241",
+      "audio_seconds": 18.42,
+      "processing_seconds": 0.10646712499874411
+    },
+    {
+      "id": "11774263488323033883",
+      "audio_seconds": 10.2,
+      "processing_seconds": 0.06715037500543986
+    },
+    {
+      "id": "11774569526860752897",
+      "audio_seconds": 16.5,
+      "processing_seconds": 0.10212908299581613
+    },
+    {
+      "id": "11839084987799465654",
+      "audio_seconds": 9.6,
+      "processing_seconds": 0.06597683300060453
+    },
+    {
+      "id": "11839263797655147469",
+      "audio_seconds": 9.66,
+      "processing_seconds": 0.05834766699990723
+    },
+    {
+      "id": "11858884678809334489",
+      "audio_seconds": 11.7,
+      "processing_seconds": 0.080891415993392
+    },
+    {
+      "id": "11880559394846138755",
+      "audio_seconds": 22.68,
+      "processing_seconds": 0.16191391599568306
+    },
+    {
+      "id": "11919549374551023268",
+      "audio_seconds": 11.64,
+      "processing_seconds": 0.07808662499883212
+    },
+    {
+      "id": "11921471026569342008",
+      "audio_seconds": 10.2,
+      "processing_seconds": 0.061847207995015197
+    },
+    {
+      "id": "11960589514617479721",
+      "audio_seconds": 8.52,
+      "processing_seconds": 0.05955025000002934
+    },
+    {
+      "id": "11980683724166202343",
+      "audio_seconds": 12.54,
+      "processing_seconds": 0.08483391600020695
+    },
+    {
+      "id": "12022584501737547966",
+      "audio_seconds": 10.44,
+      "processing_seconds": 0.0714706250000745
+    },
+    {
+      "id": "12061962287389604640",
+      "audio_seconds": 10.56,
+      "processing_seconds": 0.06637250000494532
+    },
+    {
+      "id": "12064562665267010570",
+      "audio_seconds": 7.92,
+      "processing_seconds": 0.05477445899305167
+    },
+    {
+      "id": "1207478129156799088",
+      "audio_seconds": 16.98,
+      "processing_seconds": 0.09798433399555506
+    },
+    {
+      "id": "12087927577844945809",
+      "audio_seconds": 10.68,
+      "processing_seconds": 0.06984495899814647
+    },
+    {
+      "id": "12099597964451318813",
+      "audio_seconds": 11.64,
+      "processing_seconds": 0.07509500000014668
+    },
+    {
+      "id": "1212672935649592037",
+      "audio_seconds": 14.22,
+      "processing_seconds": 0.07962312499876134
+    },
+    {
+      "id": "12145117140602666901",
+      "audio_seconds": 11.22,
+      "processing_seconds": 0.07222200000251178
+    },
+    {
+      "id": "12168114498509561516",
+      "audio_seconds": 13.98,
+      "processing_seconds": 0.09369625000545057
+    },
+    {
+      "id": "12193914003531280379",
+      "audio_seconds": 12.72,
+      "processing_seconds": 0.07918966699799057
+    },
+    {
+      "id": "12236384425956990236",
+      "audio_seconds": 14.46,
+      "processing_seconds": 0.08387970799958566
+    },
+    {
+      "id": "12250831471573156742",
+      "audio_seconds": 14.04,
+      "processing_seconds": 0.07692075000522891
+    },
+    {
+      "id": "12256526524830476587",
+      "audio_seconds": 11.82,
+      "processing_seconds": 0.07449241699941922
+    },
+    {
+      "id": "12268563376117920261",
+      "audio_seconds": 12.0,
+      "processing_seconds": 0.07385708299989346
+    },
+    {
+      "id": "12275233264321950438",
+      "audio_seconds": 12.42,
+      "processing_seconds": 0.08613820799655514
+    },
+    {
+      "id": "12283431306979433028",
+      "audio_seconds": 10.62,
+      "processing_seconds": 0.06280845899891574
+    },
+    {
+      "id": "12290110878303659787",
+      "audio_seconds": 15.96,
+      "processing_seconds": 0.09569966699928045
+    },
+    {
+      "id": "12302195659425111087",
+      "audio_seconds": 17.1,
+      "processing_seconds": 0.10343604200170375
+    },
+    {
+      "id": "12304361216039751145",
+      "audio_seconds": 18.24,
+      "processing_seconds": 0.10678091699810466
+    },
+    {
+      "id": "12313100571975929157",
+      "audio_seconds": 13.5,
+      "processing_seconds": 0.09865233299933607
+    },
+    {
+      "id": "12315439469483706194",
+      "audio_seconds": 16.74,
+      "processing_seconds": 0.11263179100205889
+    },
+    {
+      "id": "12379802156586188586",
+      "audio_seconds": 8.7,
+      "processing_seconds": 0.06248904200037941
+    },
+    {
+      "id": "12382486935508330615",
+      "audio_seconds": 26.04,
+      "processing_seconds": 0.1644453750050161
+    },
+    {
+      "id": "12526861755097705133",
+      "audio_seconds": 10.08,
+      "processing_seconds": 0.07940529099869309
+    },
+    {
+      "id": "12529668491988328060",
+      "audio_seconds": 15.96,
+      "processing_seconds": 0.1111576250041253
+    },
+    {
+      "id": "12538595249755112517",
+      "audio_seconds": 8.34,
+      "processing_seconds": 0.06732691700017313
+    },
+    {
+      "id": "12552266672764386489",
+      "audio_seconds": 9.78,
+      "processing_seconds": 0.08074870800192002
+    },
+    {
+      "id": "12587929263731312797",
+      "audio_seconds": 15.72,
+      "processing_seconds": 0.12359383299917681
+    },
+    {
+      "id": "12588045554047837376",
+      "audio_seconds": 23.58,
+      "processing_seconds": 0.1717694160033716
+    },
+    {
+      "id": "12611331702345578435",
+      "audio_seconds": 11.04,
+      "processing_seconds": 0.08035837500210619
+    },
+    {
+      "id": "12677001980660723842",
+      "audio_seconds": 6.36,
+      "processing_seconds": 0.045883708000474144
+    },
+    {
+      "id": "12683650403544738241",
+      "audio_seconds": 15.3,
+      "processing_seconds": 0.11285183300060453
+    },
+    {
+      "id": "12706337775401995438",
+      "audio_seconds": 19.08,
+      "processing_seconds": 0.14498612500028685
+    },
+    {
+      "id": "12709720023621926604",
+      "audio_seconds": 10.68,
+      "processing_seconds": 0.07888187500066124
+    },
+    {
+      "id": "12806957207731941524",
+      "audio_seconds": 11.34,
+      "processing_seconds": 0.07884716699481942
+    },
+    {
+      "id": "1282955850835011002",
+      "audio_seconds": 9.06,
+      "processing_seconds": 0.06565316599881044
+    },
+    {
+      "id": "12918245455356219637",
+      "audio_seconds": 10.98,
+      "processing_seconds": 0.07508949999464676
+    },
+    {
+      "id": "12946582089204475428",
+      "audio_seconds": 13.8,
+      "processing_seconds": 0.08770091599581065
+    },
+    {
+      "id": "12946761328361145803",
+      "audio_seconds": 12.6,
+      "processing_seconds": 0.07940550000057556
+    },
+    {
+      "id": "12974018184912094170",
+      "audio_seconds": 15.9,
+      "processing_seconds": 0.10653408399957698
+    },
+    {
+      "id": "12990017395008628751",
+      "audio_seconds": 10.2,
+      "processing_seconds": 0.061090041999705136
+    },
+    {
+      "id": "13057762779460571845",
+      "audio_seconds": 17.88,
+      "processing_seconds": 0.10198416699859081
+    },
+    {
+      "id": "13137350061422052313",
+      "audio_seconds": 8.1,
+      "processing_seconds": 0.056563083999208175
+    },
+    {
+      "id": "13156161423334533420",
+      "audio_seconds": 9.48,
+      "processing_seconds": 0.07873058300174307
+    },
+    {
+      "id": "13163898313763416179",
+      "audio_seconds": 12.48,
+      "processing_seconds": 0.07994658400275512
+    },
+    {
+      "id": "13169272570085207799",
+      "audio_seconds": 16.38,
+      "processing_seconds": 0.10454041699995287
+    },
+    {
+      "id": "13182877928935129574",
+      "audio_seconds": 13.62,
+      "processing_seconds": 0.0855980419946718
+    },
+    {
+      "id": "1321491767934942997",
+      "audio_seconds": 7.98,
+      "processing_seconds": 0.05337287499423837
+    },
+    {
+      "id": "13241405969975898774",
+      "audio_seconds": 10.38,
+      "processing_seconds": 0.07091754199791467
+    },
+    {
+      "id": "13337337193228256508",
+      "audio_seconds": 15.9,
+      "processing_seconds": 0.09196058400266338
+    },
+    {
+      "id": "13359412179383861533",
+      "audio_seconds": 22.56,
+      "processing_seconds": 0.12821783300023526
+    },
+    {
+      "id": "1336595553227489520",
+      "audio_seconds": 10.5,
+      "processing_seconds": 0.07114966600056505
+    },
+    {
+      "id": "133748096512180931",
+      "audio_seconds": 16.08,
+      "processing_seconds": 0.09735691699461313
+    },
+    {
+      "id": "13414329236362188832",
+      "audio_seconds": 18.9,
+      "processing_seconds": 0.10786912499315804
+    },
+    {
+      "id": "13419550921847832608",
+      "audio_seconds": 7.5,
+      "processing_seconds": 0.04923587500525173
+    },
+    {
+      "id": "13507055578222777419",
+      "audio_seconds": 9.78,
+      "processing_seconds": 0.0751331659994321
+    },
+    {
+      "id": "13520603191719557697",
+      "audio_seconds": 9.0,
+      "processing_seconds": 0.0650589580036467
+    },
+    {
+      "id": "13522162138129369732",
+      "audio_seconds": 10.26,
+      "processing_seconds": 0.06904958299855934
+    },
+    {
+      "id": "13547784623075189164",
+      "audio_seconds": 7.32,
+      "processing_seconds": 0.06028587499895366
+    },
+    {
+      "id": "13548897059510104589",
+      "audio_seconds": 10.2,
+      "processing_seconds": 0.08105266700295033
+    },
+    {
+      "id": "13617694927930751421",
+      "audio_seconds": 14.4,
+      "processing_seconds": 0.10028600000077859
+    },
+    {
+      "id": "13631833563156552472",
+      "audio_seconds": 7.8,
+      "processing_seconds": 0.06502329099748749
+    },
+    {
+      "id": "13655238717397820326",
+      "audio_seconds": 9.48,
+      "processing_seconds": 0.07507341699965764
+    },
+    {
+      "id": "13662831272253167314",
+      "audio_seconds": 14.94,
+      "processing_seconds": 0.09238320800068323
+    },
+    {
+      "id": "13665647497097486544",
+      "audio_seconds": 7.14,
+      "processing_seconds": 0.060974209001869895
+    },
+    {
+      "id": "13666851289205711433",
+      "audio_seconds": 18.48,
+      "processing_seconds": 0.11228345799463568
+    },
+    {
+      "id": "13670911489040006739",
+      "audio_seconds": 16.8,
+      "processing_seconds": 0.10273212500032969
+    },
+    {
+      "id": "13750077474248323895",
+      "audio_seconds": 12.42,
+      "processing_seconds": 0.09648708399618044
+    },
+    {
+      "id": "13753135462856217281",
+      "audio_seconds": 11.7,
+      "processing_seconds": 0.08331429199461127
+    },
+    {
+      "id": "13792578466787777450",
+      "audio_seconds": 12.54,
+      "processing_seconds": 0.0766209159992286
+    },
+    {
+      "id": "13807739109750345777",
+      "audio_seconds": 14.46,
+      "processing_seconds": 0.09419570899626706
+    },
+    {
+      "id": "13832602142045220385",
+      "audio_seconds": 12.54,
+      "processing_seconds": 0.08107474999997066
+    },
+    {
+      "id": "13837002945189911385",
+      "audio_seconds": 8.04,
+      "processing_seconds": 0.05482087499694899
+    },
+    {
+      "id": "13842683307311890065",
+      "audio_seconds": 9.24,
+      "processing_seconds": 0.06285266699705971
+    },
+    {
+      "id": "13898802233866603163",
+      "audio_seconds": 12.84,
+      "processing_seconds": 0.09113087500008987
+    },
+    {
+      "id": "13903496305700695803",
+      "audio_seconds": 10.5,
+      "processing_seconds": 0.06490204199508298
+    },
+    {
+      "id": "13918349784124166294",
+      "audio_seconds": 11.1,
+      "processing_seconds": 0.08517266700073378
+    },
+    {
+      "id": "13924348757972350888",
+      "audio_seconds": 15.06,
+      "processing_seconds": 0.10030879199621268
+    },
+    {
+      "id": "13931471749896223663",
+      "audio_seconds": 14.58,
+      "processing_seconds": 0.09073758299928159
+    },
+    {
+      "id": "13954414335569984028",
+      "audio_seconds": 12.36,
+      "processing_seconds": 0.07818687499820953
+    },
+    {
+      "id": "13965438796589242057",
+      "audio_seconds": 13.08,
+      "processing_seconds": 0.08689408400095999
+    },
+    {
+      "id": "13966443755106499353",
+      "audio_seconds": 15.12,
+      "processing_seconds": 0.08572908399946755
+    },
+    {
+      "id": "13996913790237379411",
+      "audio_seconds": 17.1,
+      "processing_seconds": 0.138801290995616
+    },
+    {
+      "id": "14003003803754285541",
+      "audio_seconds": 10.08,
+      "processing_seconds": 0.07192808399850037
+    },
+    {
+      "id": "14018365495001498537",
+      "audio_seconds": 11.1,
+      "processing_seconds": 0.07007216599595267
+    },
+    {
+      "id": "14023727190803477079",
+      "audio_seconds": 13.5,
+      "processing_seconds": 0.09326533300190931
+    },
+    {
+      "id": "14075324138632624979",
+      "audio_seconds": 16.74,
+      "processing_seconds": 0.0960983330005547
+    },
+    {
+      "id": "14131996806963086525",
+      "audio_seconds": 13.14,
+      "processing_seconds": 0.09015979200194124
+    },
+    {
+      "id": "1414670666625799534",
+      "audio_seconds": 18.72,
+      "processing_seconds": 0.11288508299912792
+    },
+    {
+      "id": "14172327683965654906",
+      "audio_seconds": 12.54,
+      "processing_seconds": 0.08193245799338911
+    },
+    {
+      "id": "14205581593372671837",
+      "audio_seconds": 13.74,
+      "processing_seconds": 0.08331700000417186
+    },
+    {
+      "id": "14296581720093579483",
+      "audio_seconds": 9.84,
+      "processing_seconds": 0.07228237499657553
+    },
+    {
+      "id": "14357858542737172952",
+      "audio_seconds": 7.8,
+      "processing_seconds": 0.05947229199955473
+    },
+    {
+      "id": "14420715818809367857",
+      "audio_seconds": 10.56,
+      "processing_seconds": 0.07233591600379441
+    },
+    {
+      "id": "14487930724738181542",
+      "audio_seconds": 8.52,
+      "processing_seconds": 0.0588519590019132
+    },
+    {
+      "id": "1450242073138586551",
+      "audio_seconds": 12.9,
+      "processing_seconds": 0.0854053750008461
+    },
+    {
+      "id": "14527706006621308453",
+      "audio_seconds": 19.14,
+      "processing_seconds": 0.10548999999446096
+    },
+    {
+      "id": "14529552999499110287",
+      "audio_seconds": 16.98,
+      "processing_seconds": 0.08934574999875622
+    },
+    {
+      "id": "14541560160872370862",
+      "audio_seconds": 15.06,
+      "processing_seconds": 0.08771987500222167
+    },
+    {
+      "id": "14568340022200173937",
+      "audio_seconds": 11.22,
+      "processing_seconds": 0.07014666699978989
+    },
+    {
+      "id": "14570381078028515185",
+      "audio_seconds": 11.88,
+      "processing_seconds": 0.07377787500445265
+    },
+    {
+      "id": "14615481920402487842",
+      "audio_seconds": 13.2,
+      "processing_seconds": 0.07838620800612262
+    },
+    {
+      "id": "14628366104916653592",
+      "audio_seconds": 15.42,
+      "processing_seconds": 0.10174349999579135
+    },
+    {
+      "id": "14683063659478046545",
+      "audio_seconds": 12.18,
+      "processing_seconds": 0.07283354199898895
+    },
+    {
+      "id": "14688064548116010235",
+      "audio_seconds": 9.06,
+      "processing_seconds": 0.07346379200316733
+    },
+    {
+      "id": "14742204075404579691",
+      "audio_seconds": 9.6,
+      "processing_seconds": 0.07543950000399491
+    },
+    {
+      "id": "14860023028965694370",
+      "audio_seconds": 9.06,
+      "processing_seconds": 0.06107166600122582
+    },
+    {
+      "id": "14866963151409489765",
+      "audio_seconds": 9.48,
+      "processing_seconds": 0.062368750004679896
+    },
+    {
+      "id": "14931648021649736041",
+      "audio_seconds": 10.86,
+      "processing_seconds": 0.0706209999989369
+    },
+    {
+      "id": "14935609190264693912",
+      "audio_seconds": 9.66,
+      "processing_seconds": 0.06840833300520899
+    },
+    {
+      "id": "14949734046740936452",
+      "audio_seconds": 14.4,
+      "processing_seconds": 0.10482641600538045
+    },
+    {
+      "id": "14990029872254745320",
+      "audio_seconds": 9.3,
+      "processing_seconds": 0.07008383300126297
+    },
+    {
+      "id": "14993981323281996452",
+      "audio_seconds": 12.48,
+      "processing_seconds": 0.07766999999876134
+    },
+    {
+      "id": "15078853529079792246",
+      "audio_seconds": 13.44,
+      "processing_seconds": 0.09270683400245616
+    },
+    {
+      "id": "15115500997928311429",
+      "audio_seconds": 9.72,
+      "processing_seconds": 0.07767050000256859
+    },
+    {
+      "id": "15151948897484882340",
+      "audio_seconds": 16.74,
+      "processing_seconds": 0.09855887499725213
+    },
+    {
+      "id": "15205296321682439068",
+      "audio_seconds": 16.38,
+      "processing_seconds": 0.0958799590007402
+    },
+    {
+      "id": "15280312840077298566",
+      "audio_seconds": 8.88,
+      "processing_seconds": 0.06516979199659545
+    },
+    {
+      "id": "15356205655454297520",
+      "audio_seconds": 10.32,
+      "processing_seconds": 0.07120374999794876
+    },
+    {
+      "id": "15378245389089981889",
+      "audio_seconds": 13.68,
+      "processing_seconds": 0.08834266700432636
+    },
+    {
+      "id": "15381272810814802884",
+      "audio_seconds": 14.58,
+      "processing_seconds": 0.07773779200215358
+    },
+    {
+      "id": "15396907516991490942",
+      "audio_seconds": 19.68,
+      "processing_seconds": 0.1160821669982397
+    },
+    {
+      "id": "15443625173452443617",
+      "audio_seconds": 11.22,
+      "processing_seconds": 0.07392437499947846
+    },
+    {
+      "id": "15489589563826188299",
+      "audio_seconds": 7.44,
+      "processing_seconds": 0.05120712499774527
+    },
+    {
+      "id": "15524498251261969241",
+      "audio_seconds": 12.3,
+      "processing_seconds": 0.08066429199971026
+    },
+    {
+      "id": "15544904944398145729",
+      "audio_seconds": 12.3,
+      "processing_seconds": 0.07813858300505672
+    },
+    {
+      "id": "15615906238557233927",
+      "audio_seconds": 15.12,
+      "processing_seconds": 0.11654620800254634
+    },
+    {
+      "id": "15617672663121704701",
+      "audio_seconds": 9.78,
+      "processing_seconds": 0.06259395799861522
+    },
+    {
+      "id": "15637287613679762593",
+      "audio_seconds": 7.14,
+      "processing_seconds": 0.050042208000377286
+    },
+    {
+      "id": "15668550586210980372",
+      "audio_seconds": 14.4,
+      "processing_seconds": 0.08360733399604214
+    },
+    {
+      "id": "15711465553712193967",
+      "audio_seconds": 11.94,
+      "processing_seconds": 0.07528170799923828
+    },
+    {
+      "id": "15724700687777565989",
+      "audio_seconds": 13.98,
+      "processing_seconds": 0.081513166995137
+    },
+    {
+      "id": "15757265762569008794",
+      "audio_seconds": 13.08,
+      "processing_seconds": 0.08669412500603357
+    },
+    {
+      "id": "15783930129085932811",
+      "audio_seconds": 11.34,
+      "processing_seconds": 0.08129433299473021
+    },
+    {
+      "id": "15801223243567594225",
+      "audio_seconds": 9.72,
+      "processing_seconds": 0.06689512499724515
+    },
+    {
+      "id": "15801798243170928951",
+      "audio_seconds": 13.2,
+      "processing_seconds": 0.09534041599545162
+    },
+    {
+      "id": "15848687326632366448",
+      "audio_seconds": 17.4,
+      "processing_seconds": 0.11117850000300677
+    },
+    {
+      "id": "15905280166365284516",
+      "audio_seconds": 20.64,
+      "processing_seconds": 0.12504804199852515
+    },
+    {
+      "id": "15989996923025289316",
+      "audio_seconds": 9.36,
+      "processing_seconds": 0.08224858299945481
+    },
+    {
+      "id": "1599391295259278551",
+      "audio_seconds": 10.32,
+      "processing_seconds": 0.07189016600023024
+    },
+    {
+      "id": "16000485460305120226",
+      "audio_seconds": 11.16,
+      "processing_seconds": 0.07678629099973477
+    },
+    {
+      "id": "16097966200652993184",
+      "audio_seconds": 13.74,
+      "processing_seconds": 0.0902946249989327
+    },
+    {
+      "id": "16112793764650450042",
+      "audio_seconds": 13.02,
+      "processing_seconds": 0.09999495800002478
+    },
+    {
+      "id": "16124271561776664380",
+      "audio_seconds": 14.52,
+      "processing_seconds": 0.08014004200231284
+    },
+    {
+      "id": "16127451820315191200",
+      "audio_seconds": 10.38,
+      "processing_seconds": 0.06668575000367127
+    },
+    {
+      "id": "1616134729818092055",
+      "audio_seconds": 15.6,
+      "processing_seconds": 0.08836112499557203
+    },
+    {
+      "id": "16186974513782941060",
+      "audio_seconds": 12.66,
+      "processing_seconds": 0.07493666699883761
+    },
+    {
+      "id": "16207538987502245059",
+      "audio_seconds": 8.46,
+      "processing_seconds": 0.05742195800121408
+    },
+    {
+      "id": "16208090300196701546",
+      "audio_seconds": 8.7,
+      "processing_seconds": 0.06536691699875519
+    },
+    {
+      "id": "16214330299007518305",
+      "audio_seconds": 7.5,
+      "processing_seconds": 0.05276574999879813
+    },
+    {
+      "id": "16253951775906583597",
+      "audio_seconds": 13.2,
+      "processing_seconds": 0.07989141600410221
+    },
+    {
+      "id": "16262976047321486579",
+      "audio_seconds": 17.52,
+      "processing_seconds": 0.09656745800020872
+    },
+    {
+      "id": "16273775055571409957",
+      "audio_seconds": 15.96,
+      "processing_seconds": 0.08359495799959404
+    },
+    {
+      "id": "16301589729575148161",
+      "audio_seconds": 9.48,
+      "processing_seconds": 0.06407162499817787
+    },
+    {
+      "id": "1631358912830229396",
+      "audio_seconds": 16.74,
+      "processing_seconds": 0.10090450000279816
+    },
+    {
+      "id": "1632333105677197302",
+      "audio_seconds": 15.96,
+      "processing_seconds": 0.11116770900116535
+    },
+    {
+      "id": "16357687888358202350",
+      "audio_seconds": 9.18,
+      "processing_seconds": 0.07109966700227233
+    },
+    {
+      "id": "16372097835512508956",
+      "audio_seconds": 8.34,
+      "processing_seconds": 0.0525833329957095
+    },
+    {
+      "id": "16459308540935101595",
+      "audio_seconds": 10.2,
+      "processing_seconds": 0.06733595799596515
+    },
+    {
+      "id": "16473122140572748688",
+      "audio_seconds": 22.86,
+      "processing_seconds": 0.13137274999462534
+    },
+    {
+      "id": "16499869162665346009",
+      "audio_seconds": 9.96,
+      "processing_seconds": 0.06151912499626633
+    },
+    {
+      "id": "16539857400725720083",
+      "audio_seconds": 12.0,
+      "processing_seconds": 0.06920874999923399
+    },
+    {
+      "id": "16575723355624383252",
+      "audio_seconds": 12.54,
+      "processing_seconds": 0.07124695800303016
+    },
+    {
+      "id": "16623072987930038725",
+      "audio_seconds": 11.28,
+      "processing_seconds": 0.06833650000044145
+    },
+    {
+      "id": "16707037824331891923",
+      "audio_seconds": 12.66,
+      "processing_seconds": 0.08347779200266814
+    },
+    {
+      "id": "16708717353814520287",
+      "audio_seconds": 11.88,
+      "processing_seconds": 0.07190345900016837
+    },
+    {
+      "id": "16730936053474806113",
+      "audio_seconds": 9.12,
+      "processing_seconds": 0.061006750001979526
+    },
+    {
+      "id": "16751749771266236524",
+      "audio_seconds": 11.82,
+      "processing_seconds": 0.07923979100451106
+    },
+    {
+      "id": "16771725244817348905",
+      "audio_seconds": 10.74,
+      "processing_seconds": 0.06234466699970653
+    },
+    {
+      "id": "16797535816085011191",
+      "audio_seconds": 9.72,
+      "processing_seconds": 0.06894508299592417
+    },
+    {
+      "id": "1684780238029364049",
+      "audio_seconds": 7.92,
+      "processing_seconds": 0.06759183399844915
+    },
+    {
+      "id": "1685093544489419727",
+      "audio_seconds": 9.84,
+      "processing_seconds": 0.07815266699617496
+    },
+    {
+      "id": "16878981335022943731",
+      "audio_seconds": 9.78,
+      "processing_seconds": 0.06694770800095284
+    },
+    {
+      "id": "16879759681276197217",
+      "audio_seconds": 12.3,
+      "processing_seconds": 0.07745525000063935
+    },
+    {
+      "id": "16888049569239188271",
+      "audio_seconds": 21.66,
+      "processing_seconds": 0.13467516700620763
+    },
+    {
+      "id": "16895746975165486178",
+      "audio_seconds": 11.82,
+      "processing_seconds": 0.06445745899691246
+    },
+    {
+      "id": "16913346661336967782",
+      "audio_seconds": 11.52,
+      "processing_seconds": 0.06471120900096139
+    },
+    {
+      "id": "16919690872567868451",
+      "audio_seconds": 11.34,
+      "processing_seconds": 0.07240508300310466
+    },
+    {
+      "id": "16940749078882793117",
+      "audio_seconds": 9.24,
+      "processing_seconds": 0.06306529200082878
+    },
+    {
+      "id": "16946660965217120888",
+      "audio_seconds": 17.76,
+      "processing_seconds": 0.1007310420027352
+    },
+    {
+      "id": "16954608784628657059",
+      "audio_seconds": 16.8,
+      "processing_seconds": 0.09734537500480656
+    },
+    {
+      "id": "16993753954970931010",
+      "audio_seconds": 11.76,
+      "processing_seconds": 0.06508558299537981
+    },
+    {
+      "id": "17031314755354056981",
+      "audio_seconds": 18.54,
+      "processing_seconds": 0.11113766600465169
+    },
+    {
+      "id": "17040659813619004812",
+      "audio_seconds": 12.96,
+      "processing_seconds": 0.08611329099949216
+    },
+    {
+      "id": "17044236911728634005",
+      "audio_seconds": 9.0,
+      "processing_seconds": 0.059594458994979504
+    },
+    {
+      "id": "17044587055291678871",
+      "audio_seconds": 11.1,
+      "processing_seconds": 0.07213895799941383
+    },
+    {
+      "id": "17052610633716603858",
+      "audio_seconds": 17.28,
+      "processing_seconds": 0.10014537499955622
+    },
+    {
+      "id": "17070262348386646045",
+      "audio_seconds": 12.0,
+      "processing_seconds": 0.07550162500410806
+    },
+    {
+      "id": "17114283013388825890",
+      "audio_seconds": 13.56,
+      "processing_seconds": 0.08137349999742582
+    },
+    {
+      "id": "17126640874499988248",
+      "audio_seconds": 13.74,
+      "processing_seconds": 0.07380554100382142
+    },
+    {
+      "id": "17136622972097304011",
+      "audio_seconds": 8.22,
+      "processing_seconds": 0.053613083000527695
+    },
+    {
+      "id": "17159169243154468384",
+      "audio_seconds": 8.58,
+      "processing_seconds": 0.057088042005489115
+    },
+    {
+      "id": "17181448052950936748",
+      "audio_seconds": 12.9,
+      "processing_seconds": 0.07347383400338003
+    },
+    {
+      "id": "17199837996097065477",
+      "audio_seconds": 8.34,
+      "processing_seconds": 0.06194099999993341
+    },
+    {
+      "id": "1720153234976894727",
+      "audio_seconds": 10.5,
+      "processing_seconds": 0.06300687499606283
+    },
+    {
+      "id": "17203683548076626558",
+      "audio_seconds": 18.72,
+      "processing_seconds": 0.10869670799729647
+    },
+    {
+      "id": "1723678151752313225",
+      "audio_seconds": 14.7,
+      "processing_seconds": 0.07786650000343798
+    },
+    {
+      "id": "17255811237948762984",
+      "audio_seconds": 14.28,
+      "processing_seconds": 0.09373320799932117
+    },
+    {
+      "id": "17270116067583752176",
+      "audio_seconds": 17.7,
+      "processing_seconds": 0.11331062499812106
+    },
+    {
+      "id": "17272624345639004856",
+      "audio_seconds": 10.62,
+      "processing_seconds": 0.07469966599455802
+    },
+    {
+      "id": "17348125955600728286",
+      "audio_seconds": 7.62,
+      "processing_seconds": 0.053674208000302315
+    },
+    {
+      "id": "17383854237862875877",
+      "audio_seconds": 13.26,
+      "processing_seconds": 0.07600583299790742
+    },
+    {
+      "id": "17416616907086415885",
+      "audio_seconds": 17.88,
+      "processing_seconds": 0.0973775829988881
+    },
+    {
+      "id": "17468917429102464514",
+      "audio_seconds": 12.36,
+      "processing_seconds": 0.08778987499681534
+    },
+    {
+      "id": "1747314787283036753",
+      "audio_seconds": 16.8,
+      "processing_seconds": 0.09800158299913164
+    },
+    {
+      "id": "17538734407191763233",
+      "audio_seconds": 13.68,
+      "processing_seconds": 0.09430829199845903
+    },
+    {
+      "id": "17585549518330382934",
+      "audio_seconds": 9.9,
+      "processing_seconds": 0.06536195799708366
+    },
+    {
+      "id": "17647208257621430134",
+      "audio_seconds": 15.12,
+      "processing_seconds": 0.08922124999662628
+    },
+    {
+      "id": "17677683238379918997",
+      "audio_seconds": 19.38,
+      "processing_seconds": 0.11104779099696316
+    },
+    {
+      "id": "17682175406287909873",
+      "audio_seconds": 9.3,
+      "processing_seconds": 0.07692404200497549
+    },
+    {
+      "id": "1770523862626711749",
+      "audio_seconds": 10.44,
+      "processing_seconds": 0.08120170800248161
+    },
+    {
+      "id": "17715217497784166168",
+      "audio_seconds": 11.7,
+      "processing_seconds": 0.07472162500198465
+    },
+    {
+      "id": "17744985799336674619",
+      "audio_seconds": 20.88,
+      "processing_seconds": 0.12216233399522025
+    },
+    {
+      "id": "17745327116644103632",
+      "audio_seconds": 9.9,
+      "processing_seconds": 0.06649033400026383
+    },
+    {
+      "id": "17752041325506429355",
+      "audio_seconds": 12.48,
+      "processing_seconds": 0.07834058300068136
+    },
+    {
+      "id": "17792804258244023911",
+      "audio_seconds": 8.76,
+      "processing_seconds": 0.057582666995585896
+    },
+    {
+      "id": "17797113005101728181",
+      "audio_seconds": 8.34,
+      "processing_seconds": 0.0598336660041241
+    },
+    {
+      "id": "17808260654685775088",
+      "audio_seconds": 22.62,
+      "processing_seconds": 0.13782904200343182
+    },
+    {
+      "id": "17841834401151618698",
+      "audio_seconds": 12.66,
+      "processing_seconds": 0.08901983399846358
+    },
+    {
+      "id": "17855816070741310110",
+      "audio_seconds": 15.0,
+      "processing_seconds": 0.0823667500008014
+    },
+    {
+      "id": "1785658476597090927",
+      "audio_seconds": 13.02,
+      "processing_seconds": 0.08827633300097659
+    },
+    {
+      "id": "17908377363023380112",
+      "audio_seconds": 15.66,
+      "processing_seconds": 0.08862816699547693
+    },
+    {
+      "id": "17914832034394792827",
+      "audio_seconds": 17.22,
+      "processing_seconds": 0.09915504100354156
+    },
+    {
+      "id": "17975345487377760323",
+      "audio_seconds": 12.66,
+      "processing_seconds": 0.07279908399505075
+    },
+    {
+      "id": "17985951091041574717",
+      "audio_seconds": 15.12,
+      "processing_seconds": 0.08855241599667352
+    },
+    {
+      "id": "18023840164641902560",
+      "audio_seconds": 14.64,
+      "processing_seconds": 0.09180929200374521
+    },
+    {
+      "id": "18038257695359132191",
+      "audio_seconds": 9.9,
+      "processing_seconds": 0.06173349999880884
+    },
+    {
+      "id": "1804491387317156708",
+      "audio_seconds": 10.5,
+      "processing_seconds": 0.07275812500301981
+    },
+    {
+      "id": "18075434617600048601",
+      "audio_seconds": 10.74,
+      "processing_seconds": 0.060190040996531025
+    },
+    {
+      "id": "18088561924560608792",
+      "audio_seconds": 15.78,
+      "processing_seconds": 0.09233637499710312
+    },
+    {
+      "id": "18091985503455537292",
+      "audio_seconds": 11.46,
+      "processing_seconds": 0.0760822910015122
+    },
+    {
+      "id": "18102553232055156826",
+      "audio_seconds": 13.5,
+      "processing_seconds": 0.08569587499368936
+    },
+    {
+      "id": "18140543473437515134",
+      "audio_seconds": 11.58,
+      "processing_seconds": 0.09433945899945684
+    },
+    {
+      "id": "18164023604448202855",
+      "audio_seconds": 12.84,
+      "processing_seconds": 0.09471395900618518
+    },
+    {
+      "id": "18170662450548791876",
+      "audio_seconds": 12.72,
+      "processing_seconds": 0.08785970800090581
+    },
+    {
+      "id": "18217321660614097528",
+      "audio_seconds": 16.38,
+      "processing_seconds": 0.1048358330008341
+    },
+    {
+      "id": "18261726414353582601",
+      "audio_seconds": 9.3,
+      "processing_seconds": 0.06739962500432739
+    },
+    {
+      "id": "18263960974563959475",
+      "audio_seconds": 10.56,
+      "processing_seconds": 0.07364750000124332
+    },
+    {
+      "id": "18279972750632495085",
+      "audio_seconds": 12.84,
+      "processing_seconds": 0.08405704100005096
+    },
+    {
+      "id": "18302738769262605905",
+      "audio_seconds": 7.92,
+      "processing_seconds": 0.05837479200272355
+    },
+    {
+      "id": "18334548031286251988",
+      "audio_seconds": 15.36,
+      "processing_seconds": 0.08912824999424629
+    },
+    {
+      "id": "18339006876811643970",
+      "audio_seconds": 13.32,
+      "processing_seconds": 0.077522500003397
+    },
+    {
+      "id": "18356867321076305016",
+      "audio_seconds": 9.3,
+      "processing_seconds": 0.06450945799588226
+    },
+    {
+      "id": "18366249632195354805",
+      "audio_seconds": 9.36,
+      "processing_seconds": 0.07381899999745656
+    },
+    {
+      "id": "18382439272986520231",
+      "audio_seconds": 16.5,
+      "processing_seconds": 0.0929465830049594
+    },
+    {
+      "id": "18382929045826067211",
+      "audio_seconds": 16.32,
+      "processing_seconds": 0.08567766700434731
+    },
+    {
+      "id": "18443514340574576815",
+      "audio_seconds": 16.32,
+      "processing_seconds": 0.08859166699403431
+    },
+    {
+      "id": "1869693137996833567",
+      "audio_seconds": 8.7,
+      "processing_seconds": 0.058513209005468525
+    },
+    {
+      "id": "1883700043259090358",
+      "audio_seconds": 9.84,
+      "processing_seconds": 0.05973762500070734
+    },
+    {
+      "id": "1912687681650617524",
+      "audio_seconds": 16.2,
+      "processing_seconds": 0.09690091599622974
+    },
+    {
+      "id": "1936262008995649863",
+      "audio_seconds": 12.36,
+      "processing_seconds": 0.07792195799993351
+    },
+    {
+      "id": "1936590275614902777",
+      "audio_seconds": 11.52,
+      "processing_seconds": 0.0654202500008978
+    },
+    {
+      "id": "2069626830730314938",
+      "audio_seconds": 22.68,
+      "processing_seconds": 0.12362791699706577
+    },
+    {
+      "id": "2083763071386188983",
+      "audio_seconds": 10.62,
+      "processing_seconds": 0.06795929099462228
+    },
+    {
+      "id": "2113843247624689527",
+      "audio_seconds": 10.62,
+      "processing_seconds": 0.07099933399877045
+    },
+    {
+      "id": "2138364765422747796",
+      "audio_seconds": 7.92,
+      "processing_seconds": 0.05295299999852432
+    },
+    {
+      "id": "2160308608764523945",
+      "audio_seconds": 12.66,
+      "processing_seconds": 0.08494612499634968
+    },
+    {
+      "id": "2170235359435411692",
+      "audio_seconds": 8.4,
+      "processing_seconds": 0.06292758299969137
+    },
+    {
+      "id": "2173037153885083419",
+      "audio_seconds": 21.6,
+      "processing_seconds": 0.12391679199936334
+    },
+    {
+      "id": "2175022203194507850",
+      "audio_seconds": 20.04,
+      "processing_seconds": 0.1149105829972541
+    },
+    {
+      "id": "2190102230471693968",
+      "audio_seconds": 12.24,
+      "processing_seconds": 0.071778583995183
+    },
+    {
+      "id": "2208725360252532780",
+      "audio_seconds": 14.88,
+      "processing_seconds": 0.09759754099650308
+    },
+    {
+      "id": "2222154267836989002",
+      "audio_seconds": 9.72,
+      "processing_seconds": 0.07011041700025089
+    },
+    {
+      "id": "2223295416907674401",
+      "audio_seconds": 15.66,
+      "processing_seconds": 0.10980525000195485
+    },
+    {
+      "id": "2232353521824188346",
+      "audio_seconds": 25.2,
+      "processing_seconds": 0.13269525000214344
+    },
+    {
+      "id": "2302499882394559724",
+      "audio_seconds": 13.62,
+      "processing_seconds": 0.08359525000560097
+    },
+    {
+      "id": "2316298220973096039",
+      "audio_seconds": 8.34,
+      "processing_seconds": 0.05785041600029217
+    },
+    {
+      "id": "2330237947966115273",
+      "audio_seconds": 14.52,
+      "processing_seconds": 0.08019554199563572
+    },
+    {
+      "id": "2358875246912421115",
+      "audio_seconds": 12.0,
+      "processing_seconds": 0.08047970900224755
+    },
+    {
+      "id": "2363645749785656011",
+      "audio_seconds": 7.5,
+      "processing_seconds": 0.05240004200459225
+    },
+    {
+      "id": "2377479830513507913",
+      "audio_seconds": 9.3,
+      "processing_seconds": 0.06508141700032866
+    },
+    {
+      "id": "2383631273679077705",
+      "audio_seconds": 11.28,
+      "processing_seconds": 0.07089012499636738
+    },
+    {
+      "id": "2446382343056515914",
+      "audio_seconds": 15.54,
+      "processing_seconds": 0.08915595799771836
+    },
+    {
+      "id": "2602516471151750872",
+      "audio_seconds": 15.78,
+      "processing_seconds": 0.09769045800203457
+    },
+    {
+      "id": "2613268964981924516",
+      "audio_seconds": 17.4,
+      "processing_seconds": 0.08782641700236127
+    },
+    {
+      "id": "2630315561484880103",
+      "audio_seconds": 25.5,
+      "processing_seconds": 0.16333283400308574
+    },
+    {
+      "id": "2655467026678545674",
+      "audio_seconds": 10.68,
+      "processing_seconds": 0.07063541700335918
+    },
+    {
+      "id": "2662682248444046125",
+      "audio_seconds": 15.84,
+      "processing_seconds": 0.0897682079958031
+    },
+    {
+      "id": "2756191960065248745",
+      "audio_seconds": 12.48,
+      "processing_seconds": 0.07648783300101059
+    },
+    {
+      "id": "2764227545097662683",
+      "audio_seconds": 17.16,
+      "processing_seconds": 0.1080272920007701
+    },
+    {
+      "id": "2783149688302389406",
+      "audio_seconds": 20.1,
+      "processing_seconds": 0.1380665000033332
+    },
+    {
+      "id": "2821199986655016583",
+      "audio_seconds": 10.62,
+      "processing_seconds": 0.09085941700323019
+    },
+    {
+      "id": "2825311321515337397",
+      "audio_seconds": 11.4,
+      "processing_seconds": 0.11499704200105043
+    },
+    {
+      "id": "2828958599692838605",
+      "audio_seconds": 10.62,
+      "processing_seconds": 0.08859358300105669
+    },
+    {
+      "id": "2881897850536033917",
+      "audio_seconds": 11.7,
+      "processing_seconds": 0.077229290996911
+    },
+    {
+      "id": "2897195784813296214",
+      "audio_seconds": 20.7,
+      "processing_seconds": 0.14468770899839
+    },
+    {
+      "id": "2900512305553829610",
+      "audio_seconds": 12.42,
+      "processing_seconds": 0.09013191700069001
+    },
+    {
+      "id": "2911928289483699199",
+      "audio_seconds": 22.08,
+      "processing_seconds": 0.13175616700027604
+    },
+    {
+      "id": "2965661211789265837",
+      "audio_seconds": 10.32,
+      "processing_seconds": 0.08367216600163374
+    },
+    {
+      "id": "3010933638415181533",
+      "audio_seconds": 18.72,
+      "processing_seconds": 0.10344783400068991
+    },
+    {
+      "id": "3052464204438131361",
+      "audio_seconds": 7.92,
+      "processing_seconds": 0.05213529199681943
+    },
+    {
+      "id": "3062386421998223284",
+      "audio_seconds": 11.82,
+      "processing_seconds": 0.07595770800253376
+    },
+    {
+      "id": "3066848300123561716",
+      "audio_seconds": 17.58,
+      "processing_seconds": 0.10934179200557992
+    },
+    {
+      "id": "3084091841570734901",
+      "audio_seconds": 12.48,
+      "processing_seconds": 0.07952529100293759
+    },
+    {
+      "id": "30948192305443526",
+      "audio_seconds": 9.9,
+      "processing_seconds": 0.06845866700314218
+    },
+    {
+      "id": "3100113085730034598",
+      "audio_seconds": 9.66,
+      "processing_seconds": 0.0695706250044168
+    },
+    {
+      "id": "3163236401316439793",
+      "audio_seconds": 11.58,
+      "processing_seconds": 0.07978066700161435
+    },
+    {
+      "id": "3216948353745946326",
+      "audio_seconds": 18.18,
+      "processing_seconds": 0.10723841699655168
+    },
+    {
+      "id": "3299144644124471779",
+      "audio_seconds": 11.22,
+      "processing_seconds": 0.07143999999971129
+    },
+    {
+      "id": "3304588116902733133",
+      "audio_seconds": 14.46,
+      "processing_seconds": 0.078982166996866
+    },
+    {
+      "id": "3321843553379073107",
+      "audio_seconds": 10.92,
+      "processing_seconds": 0.06513833400094882
+    },
+    {
+      "id": "3360542311400404361",
+      "audio_seconds": 13.8,
+      "processing_seconds": 0.09040912500495324
+    },
+    {
+      "id": "3360566272942755794",
+      "audio_seconds": 16.32,
+      "processing_seconds": 0.09296500000345986
+    },
+    {
+      "id": "3379196044497897347",
+      "audio_seconds": 18.72,
+      "processing_seconds": 0.09527312499994878
+    },
+    {
+      "id": "340728391991422",
+      "audio_seconds": 16.8,
+      "processing_seconds": 0.09693020800477825
+    },
+    {
+      "id": "3418079255126577903",
+      "audio_seconds": 9.96,
+      "processing_seconds": 0.06674966699938523
+    },
+    {
+      "id": "3437904083627707711",
+      "audio_seconds": 14.64,
+      "processing_seconds": 0.08018354200612521
+    },
+    {
+      "id": "344713731149791082",
+      "audio_seconds": 12.24,
+      "processing_seconds": 0.08585075000155484
+    },
+    {
+      "id": "3483199886532772858",
+      "audio_seconds": 14.58,
+      "processing_seconds": 0.08223712500330294
+    },
+    {
+      "id": "3499908623335261784",
+      "audio_seconds": 11.28,
+      "processing_seconds": 0.07520716600265587
+    },
+    {
+      "id": "3512528414148095556",
+      "audio_seconds": 12.6,
+      "processing_seconds": 0.07998008299909998
+    },
+    {
+      "id": "3535431236535628662",
+      "audio_seconds": 19.2,
+      "processing_seconds": 0.1111021670003538
+    },
+    {
+      "id": "3542336646100207852",
+      "audio_seconds": 17.76,
+      "processing_seconds": 0.11622004200035008
+    },
+    {
+      "id": "3546894238826162682",
+      "audio_seconds": 14.7,
+      "processing_seconds": 0.08483237500331597
+    },
+    {
+      "id": "3563562150682074308",
+      "audio_seconds": 18.24,
+      "processing_seconds": 0.10137075000238838
+    },
+    {
+      "id": "3572531014701918431",
+      "audio_seconds": 7.98,
+      "processing_seconds": 0.04993087499315152
+    },
+    {
+      "id": "3600839980593290853",
+      "audio_seconds": 12.78,
+      "processing_seconds": 0.08103083299647551
+    },
+    {
+      "id": "3603127024191754652",
+      "audio_seconds": 11.82,
+      "processing_seconds": 0.08295179100241512
+    },
+    {
+      "id": "364034830467644843",
+      "audio_seconds": 13.62,
+      "processing_seconds": 0.09788045800087275
+    },
+    {
+      "id": "3678765754439539021",
+      "audio_seconds": 6.54,
+      "processing_seconds": 0.051056374999461696
+    },
+    {
+      "id": "3687035911838487074",
+      "audio_seconds": 9.06,
+      "processing_seconds": 0.06321991699951468
+    },
+    {
+      "id": "368706843062000115",
+      "audio_seconds": 7.74,
+      "processing_seconds": 0.05376833300397266
+    },
+    {
+      "id": "3734412278519199591",
+      "audio_seconds": 13.26,
+      "processing_seconds": 0.08543558399833273
+    },
+    {
+      "id": "3746529859942317950",
+      "audio_seconds": 10.44,
+      "processing_seconds": 0.07841579099476803
+    },
+    {
+      "id": "377899928551205805",
+      "audio_seconds": 17.34,
+      "processing_seconds": 0.12029204099962953
+    },
+    {
+      "id": "3809847991485259210",
+      "audio_seconds": 11.7,
+      "processing_seconds": 0.06566041699989
+    },
+    {
+      "id": "387490797389945103",
+      "audio_seconds": 12.3,
+      "processing_seconds": 0.08732416600105353
+    },
+    {
+      "id": "3884670833457730261",
+      "audio_seconds": 13.02,
+      "processing_seconds": 0.08152329199947417
+    },
+    {
+      "id": "3912819939734127503",
+      "audio_seconds": 10.68,
+      "processing_seconds": 0.06298333300219383
+    },
+    {
+      "id": "3931082984298268025",
+      "audio_seconds": 7.26,
+      "processing_seconds": 0.05100920800032327
+    },
+    {
+      "id": "3962045524668225431",
+      "audio_seconds": 15.42,
+      "processing_seconds": 0.08605795900075464
+    },
+    {
+      "id": "4037193161456241846",
+      "audio_seconds": 7.02,
+      "processing_seconds": 0.0492835830009426
+    },
+    {
+      "id": "4072468226365543038",
+      "audio_seconds": 8.4,
+      "processing_seconds": 0.05521749999752501
+    },
+    {
+      "id": "4156535247618197938",
+      "audio_seconds": 9.18,
+      "processing_seconds": 0.06274249999842141
+    },
+    {
+      "id": "4159778683164761025",
+      "audio_seconds": 11.4,
+      "processing_seconds": 0.07564395800000057
+    },
+    {
+      "id": "420303564566730594",
+      "audio_seconds": 15.6,
+      "processing_seconds": 0.11277062499721069
+    },
+    {
+      "id": "4209079496041681211",
+      "audio_seconds": 17.22,
+      "processing_seconds": 0.11153754100087099
+    },
+    {
+      "id": "4213077268661449204",
+      "audio_seconds": 11.1,
+      "processing_seconds": 0.07235766699886881
+    },
+    {
+      "id": "4222641492107958225",
+      "audio_seconds": 15.72,
+      "processing_seconds": 0.09188320799876237
+    },
+    {
+      "id": "4226102647954228416",
+      "audio_seconds": 12.96,
+      "processing_seconds": 0.07633566699951189
+    },
+    {
+      "id": "4260128060364880133",
+      "audio_seconds": 18.48,
+      "processing_seconds": 0.10257804099819623
+    },
+    {
+      "id": "428390500145797560",
+      "audio_seconds": 9.24,
+      "processing_seconds": 0.0603982089960482
+    },
+    {
+      "id": "4297589689058092834",
+      "audio_seconds": 13.08,
+      "processing_seconds": 0.07145250000030501
+    },
+    {
+      "id": "4343504618128851925",
+      "audio_seconds": 17.52,
+      "processing_seconds": 0.10784104200138245
+    },
+    {
+      "id": "4350423792972316669",
+      "audio_seconds": 10.62,
+      "processing_seconds": 0.06953425000392599
+    },
+    {
+      "id": "4368970045700020760",
+      "audio_seconds": 14.76,
+      "processing_seconds": 0.08797604199935449
+    },
+    {
+      "id": "4376267553407989455",
+      "audio_seconds": 15.66,
+      "processing_seconds": 0.09785520899458788
+    },
+    {
+      "id": "4403311165927861619",
+      "audio_seconds": 9.48,
+      "processing_seconds": 0.06463908300065668
+    },
+    {
+      "id": "4408329624373957330",
+      "audio_seconds": 11.34,
+      "processing_seconds": 0.06875245899573201
+    },
+    {
+      "id": "4435226183249516072",
+      "audio_seconds": 12.54,
+      "processing_seconds": 0.08148587500181748
+    },
+    {
+      "id": "4472570202638910136",
+      "audio_seconds": 16.5,
+      "processing_seconds": 0.11075070800143294
+    },
+    {
+      "id": "4473603152035956624",
+      "audio_seconds": 11.4,
+      "processing_seconds": 0.07806358300149441
+    },
+    {
+      "id": "4488781523107747706",
+      "audio_seconds": 14.64,
+      "processing_seconds": 0.08015354199596914
+    },
+    {
+      "id": "456445011211314203",
+      "audio_seconds": 16.02,
+      "processing_seconds": 0.09653004199935822
+    },
+    {
+      "id": "4595836956557978001",
+      "audio_seconds": 7.8,
+      "processing_seconds": 0.05025329199997941
+    },
+    {
+      "id": "4598163764330024039",
+      "audio_seconds": 10.56,
+      "processing_seconds": 0.06387720800557872
+    },
+    {
+      "id": "4645305249822336104",
+      "audio_seconds": 22.32,
+      "processing_seconds": 0.1338333750027232
+    },
+    {
+      "id": "4649953494292834895",
+      "audio_seconds": 11.28,
+      "processing_seconds": 0.0824750000028871
+    },
+    {
+      "id": "4687682441120901248",
+      "audio_seconds": 12.36,
+      "processing_seconds": 0.07701520800037542
+    },
+    {
+      "id": "4694539169481202815",
+      "audio_seconds": 10.44,
+      "processing_seconds": 0.06870258299750276
+    },
+    {
+      "id": "4724475072358881498",
+      "audio_seconds": 12.96,
+      "processing_seconds": 0.0831249580005533
+    },
+    {
+      "id": "4751674513196669271",
+      "audio_seconds": 19.08,
+      "processing_seconds": 0.11469658400164917
+    },
+    {
+      "id": "4759083997009239746",
+      "audio_seconds": 15.0,
+      "processing_seconds": 0.08611579200078268
+    },
+    {
+      "id": "4824217744848869807",
+      "audio_seconds": 14.34,
+      "processing_seconds": 0.08879316700040363
+    },
+    {
+      "id": "4833285902823012936",
+      "audio_seconds": 11.34,
+      "processing_seconds": 0.07085179200657876
+    },
+    {
+      "id": "4853644499958912876",
+      "audio_seconds": 21.84,
+      "processing_seconds": 0.12274049999541603
+    },
+    {
+      "id": "4853687620074466606",
+      "audio_seconds": 12.36,
+      "processing_seconds": 0.0762409579983796
+    },
+    {
+      "id": "4917967489168307709",
+      "audio_seconds": 14.7,
+      "processing_seconds": 0.09836208300112048
+    },
+    {
+      "id": "4949175488499289023",
+      "audio_seconds": 12.96,
+      "processing_seconds": 0.09064358300383901
+    },
+    {
+      "id": "4956483043286588333",
+      "audio_seconds": 11.22,
+      "processing_seconds": 0.06926091700006509
+    },
+    {
+      "id": "4983009098289936105",
+      "audio_seconds": 9.48,
+      "processing_seconds": 0.06635795799957123
+    },
+    {
+      "id": "4997106641576051088",
+      "audio_seconds": 6.48,
+      "processing_seconds": 0.0505892919973121
+    },
+    {
+      "id": "5062061374963979470",
+      "audio_seconds": 10.86,
+      "processing_seconds": 0.08285291599895572
+    },
+    {
+      "id": "5123241303968708328",
+      "audio_seconds": 7.92,
+      "processing_seconds": 0.07268124999973224
+    },
+    {
+      "id": "5184793863531216318",
+      "audio_seconds": 9.18,
+      "processing_seconds": 0.06900387500354555
+    },
+    {
+      "id": "522723898461850676",
+      "audio_seconds": 13.08,
+      "processing_seconds": 0.08151062500110129
+    },
+    {
+      "id": "5233295116612017093",
+      "audio_seconds": 19.74,
+      "processing_seconds": 0.11531370800366858
+    },
+    {
+      "id": "5253700084645896548",
+      "audio_seconds": 15.48,
+      "processing_seconds": 0.09985500000038883
+    },
+    {
+      "id": "5271697413588647167",
+      "audio_seconds": 13.02,
+      "processing_seconds": 0.09661612500349293
+    },
+    {
+      "id": "5379252775651574513",
+      "audio_seconds": 11.7,
+      "processing_seconds": 0.07199662500352133
+    },
+    {
+      "id": "5381118810000680179",
+      "audio_seconds": 10.62,
+      "processing_seconds": 0.0735782920019119
+    },
+    {
+      "id": "5447149132150519826",
+      "audio_seconds": 11.88,
+      "processing_seconds": 0.078864541996154
+    },
+    {
+      "id": "5456444121865984118",
+      "audio_seconds": 8.88,
+      "processing_seconds": 0.05827045800106134
+    },
+    {
+      "id": "5457732835277750970",
+      "audio_seconds": 13.5,
+      "processing_seconds": 0.09050425000168616
+    },
+    {
+      "id": "5508922569350228691",
+      "audio_seconds": 14.46,
+      "processing_seconds": 0.0777566660035518
+    },
+    {
+      "id": "5554174411703888691",
+      "audio_seconds": 11.52,
+      "processing_seconds": 0.07444016599765746
+    },
+    {
+      "id": "5560955631652346170",
+      "audio_seconds": 18.48,
+      "processing_seconds": 0.10949708399857627
+    },
+    {
+      "id": "561746721016783973",
+      "audio_seconds": 18.72,
+      "processing_seconds": 0.11908133299584733
+    },
+    {
+      "id": "566520225486605020",
+      "audio_seconds": 8.64,
+      "processing_seconds": 0.058091333994525485
+    },
+    {
+      "id": "569559442052778298",
+      "audio_seconds": 12.84,
+      "processing_seconds": 0.083442750001268
+    },
+    {
+      "id": "5720405182328226262",
+      "audio_seconds": 19.2,
+      "processing_seconds": 0.10101483300240943
+    },
+    {
+      "id": "5807377885019898513",
+      "audio_seconds": 12.36,
+      "processing_seconds": 0.07976404199871467
+    },
+    {
+      "id": "5829854757037265510",
+      "audio_seconds": 13.2,
+      "processing_seconds": 0.09212237499741605
+    },
+    {
+      "id": "5846530185703695819",
+      "audio_seconds": 18.48,
+      "processing_seconds": 0.11054962500202237
+    },
+    {
+      "id": "5864459857204579081",
+      "audio_seconds": 17.64,
+      "processing_seconds": 0.12720275000174297
+    },
+    {
+      "id": "5912745559410907255",
+      "audio_seconds": 10.08,
+      "processing_seconds": 0.07657366700004786
+    },
+    {
+      "id": "5917245162780165757",
+      "audio_seconds": 11.46,
+      "processing_seconds": 0.08781637500214856
+    },
+    {
+      "id": "5918416487965059176",
+      "audio_seconds": 14.16,
+      "processing_seconds": 0.07944379199761897
+    },
+    {
+      "id": "596306921896656331",
+      "audio_seconds": 16.5,
+      "processing_seconds": 0.09194991699769162
+    },
+    {
+      "id": "599699233880075637",
+      "audio_seconds": 8.04,
+      "processing_seconds": 0.058228165995387826
+    },
+    {
+      "id": "604288069448313975",
+      "audio_seconds": 12.12,
+      "processing_seconds": 0.07027237500005867
+    },
+    {
+      "id": "6059452403864983367",
+      "audio_seconds": 9.3,
+      "processing_seconds": 0.0643763330008369
+    },
+    {
+      "id": "609677003444030796",
+      "audio_seconds": 14.7,
+      "processing_seconds": 0.10825854200083995
+    },
+    {
+      "id": "6177900642839564101",
+      "audio_seconds": 23.04,
+      "processing_seconds": 0.15692491599475034
+    },
+    {
+      "id": "6183819757443715774",
+      "audio_seconds": 8.94,
+      "processing_seconds": 0.05957749999652151
+    },
+    {
+      "id": "6216590316370807341",
+      "audio_seconds": 12.42,
+      "processing_seconds": 0.09581991699815262
+    },
+    {
+      "id": "6220846982668692614",
+      "audio_seconds": 16.2,
+      "processing_seconds": 0.10321491699869512
+    },
+    {
+      "id": "6226677321901035047",
+      "audio_seconds": 12.12,
+      "processing_seconds": 0.07257487499737181
+    },
+    {
+      "id": "6232536131650617156",
+      "audio_seconds": 10.32,
+      "processing_seconds": 0.06403683299868135
+    },
+    {
+      "id": "6270371382054515150",
+      "audio_seconds": 16.38,
+      "processing_seconds": 0.09308512499410426
+    },
+    {
+      "id": "6324897046902741373",
+      "audio_seconds": 10.8,
+      "processing_seconds": 0.08124249999673339
+    },
+    {
+      "id": "634761845544635153",
+      "audio_seconds": 13.8,
+      "processing_seconds": 0.08644316600111779
+    },
+    {
+      "id": "6359279289381072006",
+      "audio_seconds": 13.5,
+      "processing_seconds": 0.0791600840020692
+    },
+    {
+      "id": "6401950676274357779",
+      "audio_seconds": 12.96,
+      "processing_seconds": 0.09088816699659219
+    },
+    {
+      "id": "6418498167234337673",
+      "audio_seconds": 8.76,
+      "processing_seconds": 0.0613940420007566
+    },
+    {
+      "id": "6444544078041047957",
+      "audio_seconds": 10.08,
+      "processing_seconds": 0.06605729200236965
+    },
+    {
+      "id": "6518840133459486955",
+      "audio_seconds": 18.12,
+      "processing_seconds": 0.09943608300091
+    },
+    {
+      "id": "6527230589665555571",
+      "audio_seconds": 9.66,
+      "processing_seconds": 0.06080554200161714
+    },
+    {
+      "id": "6545984397582377199",
+      "audio_seconds": 16.44,
+      "processing_seconds": 0.10612258299806854
+    },
+    {
+      "id": "6583787044246579853",
+      "audio_seconds": 12.36,
+      "processing_seconds": 0.06975887499720557
+    },
+    {
+      "id": "6627464047671217719",
+      "audio_seconds": 14.52,
+      "processing_seconds": 0.09284570800082292
+    },
+    {
+      "id": "669442285137947462",
+      "audio_seconds": 13.56,
+      "processing_seconds": 0.09246858300321037
+    },
+    {
+      "id": "6732754190479120499",
+      "audio_seconds": 12.06,
+      "processing_seconds": 0.0711702080006944
+    },
+    {
+      "id": "6734181991097662990",
+      "audio_seconds": 13.14,
+      "processing_seconds": 0.07850499999767635
+    },
+    {
+      "id": "6738608949010443017",
+      "audio_seconds": 11.1,
+      "processing_seconds": 0.07154029099910986
+    },
+    {
+      "id": "6779988103945668885",
+      "audio_seconds": 10.74,
+      "processing_seconds": 0.07146033299795818
+    },
+    {
+      "id": "6799480916544934253",
+      "audio_seconds": 7.44,
+      "processing_seconds": 0.057203917000151705
+    },
+    {
+      "id": "6825423847683446812",
+      "audio_seconds": 13.38,
+      "processing_seconds": 0.09462891599832801
+    },
+    {
+      "id": "684594594321283334",
+      "audio_seconds": 10.26,
+      "processing_seconds": 0.06877895900106523
+    },
+    {
+      "id": "6873573211865455379",
+      "audio_seconds": 13.32,
+      "processing_seconds": 0.09432891699543688
+    },
+    {
+      "id": "68790092744825746",
+      "audio_seconds": 15.12,
+      "processing_seconds": 0.10352854100347031
+    },
+    {
+      "id": "6880101230421095692",
+      "audio_seconds": 17.82,
+      "processing_seconds": 0.10190887499629753
+    },
+    {
+      "id": "6906273035104108687",
+      "audio_seconds": 10.56,
+      "processing_seconds": 0.0771448750019772
+    },
+    {
+      "id": "6907605105271090390",
+      "audio_seconds": 11.34,
+      "processing_seconds": 0.07700808299705386
+    },
+    {
+      "id": "6915747091724228455",
+      "audio_seconds": 13.86,
+      "processing_seconds": 0.09407616699900245
+    },
+    {
+      "id": "6953567603694716733",
+      "audio_seconds": 9.3,
+      "processing_seconds": 0.05773562500689877
+    },
+    {
+      "id": "7015299830070694656",
+      "audio_seconds": 14.34,
+      "processing_seconds": 0.0883579169967561
+    },
+    {
+      "id": "7049441023955753599",
+      "audio_seconds": 17.34,
+      "processing_seconds": 0.09858516699750908
+    },
+    {
+      "id": "7137193451821425734",
+      "audio_seconds": 8.46,
+      "processing_seconds": 0.06897799999569543
+    },
+    {
+      "id": "7195624272395315788",
+      "audio_seconds": 10.74,
+      "processing_seconds": 0.07286337499681395
+    },
+    {
+      "id": "7259132398937306820",
+      "audio_seconds": 11.94,
+      "processing_seconds": 0.08149095899716485
+    },
+    {
+      "id": "7270249945415926742",
+      "audio_seconds": 8.4,
+      "processing_seconds": 0.05407308300345903
+    },
+    {
+      "id": "7312991087722542773",
+      "audio_seconds": 11.1,
+      "processing_seconds": 0.06886099999974249
+    },
+    {
+      "id": "7346540431046020513",
+      "audio_seconds": 10.44,
+      "processing_seconds": 0.06885870899714064
+    },
+    {
+      "id": "7360255405164330428",
+      "audio_seconds": 11.1,
+      "processing_seconds": 0.07671566699718824
+    },
+    {
+      "id": "7397852952380270552",
+      "audio_seconds": 12.18,
+      "processing_seconds": 0.07704100000410108
+    },
+    {
+      "id": "7412852678244109743",
+      "audio_seconds": 15.54,
+      "processing_seconds": 0.09995258300477872
+    },
+    {
+      "id": "7425965073956394121",
+      "audio_seconds": 19.44,
+      "processing_seconds": 0.1267436669950257
+    },
+    {
+      "id": "7495385793885143814",
+      "audio_seconds": 8.64,
+      "processing_seconds": 0.05933970900514396
+    },
+    {
+      "id": "7509889817218150933",
+      "audio_seconds": 12.3,
+      "processing_seconds": 0.08659350000380073
+    },
+    {
+      "id": "7514303378880038725",
+      "audio_seconds": 13.8,
+      "processing_seconds": 0.08774820800317684
+    },
+    {
+      "id": "7556064378030140366",
+      "audio_seconds": 9.54,
+      "processing_seconds": 0.0733299999992596
+    },
+    {
+      "id": "7593846302598395278",
+      "audio_seconds": 10.62,
+      "processing_seconds": 0.06820774999505375
+    },
+    {
+      "id": "7599791601434743092",
+      "audio_seconds": 26.64,
+      "processing_seconds": 0.15619070899992948
+    },
+    {
+      "id": "7618561827299984841",
+      "audio_seconds": 21.42,
+      "processing_seconds": 0.13652579199697357
+    },
+    {
+      "id": "7656298477923398075",
+      "audio_seconds": 13.68,
+      "processing_seconds": 0.07546100000035949
+    },
+    {
+      "id": "7720223547505780830",
+      "audio_seconds": 11.82,
+      "processing_seconds": 0.07626312499633059
+    },
+    {
+      "id": "7738674046973950434",
+      "audio_seconds": 13.44,
+      "processing_seconds": 0.07873612500407035
+    },
+    {
+      "id": "7795469266033675831",
+      "audio_seconds": 11.88,
+      "processing_seconds": 0.07814741699985461
+    },
+    {
+      "id": "7843547090466652782",
+      "audio_seconds": 17.1,
+      "processing_seconds": 0.09521845800190931
+    },
+    {
+      "id": "7864997191422681557",
+      "audio_seconds": 16.98,
+      "processing_seconds": 0.11183783299929928
+    },
+    {
+      "id": "7877918975846923364",
+      "audio_seconds": 14.34,
+      "processing_seconds": 0.09517950000008568
+    },
+    {
+      "id": "7887185863950876644",
+      "audio_seconds": 14.4,
+      "processing_seconds": 0.09911362500133691
+    },
+    {
+      "id": "7913874092090795538",
+      "audio_seconds": 17.4,
+      "processing_seconds": 0.09774287499749335
+    },
+    {
+      "id": "7990968553815039244",
+      "audio_seconds": 14.34,
+      "processing_seconds": 0.11230587500176625
+    },
+    {
+      "id": "7993947453875033704",
+      "audio_seconds": 10.86,
+      "processing_seconds": 0.09525191699503921
+    },
+    {
+      "id": "8002960381157841114",
+      "audio_seconds": 12.48,
+      "processing_seconds": 0.08638437500485452
+    },
+    {
+      "id": "8019596183344297075",
+      "audio_seconds": 14.22,
+      "processing_seconds": 0.08522549999906914
+    },
+    {
+      "id": "8024312424161176763",
+      "audio_seconds": 12.18,
+      "processing_seconds": 0.08003029099927517
+    },
+    {
+      "id": "8051094394134692744",
+      "audio_seconds": 14.22,
+      "processing_seconds": 0.10311241599993082
+    },
+    {
+      "id": "8062843729235257014",
+      "audio_seconds": 10.32,
+      "processing_seconds": 0.07530637500167359
+    },
+    {
+      "id": "8074684581579571931",
+      "audio_seconds": 12.84,
+      "processing_seconds": 0.08964037500118138
+    },
+    {
+      "id": "8129924686948819160",
+      "audio_seconds": 15.84,
+      "processing_seconds": 0.10841549999895506
+    },
+    {
+      "id": "8181666141797480601",
+      "audio_seconds": 9.12,
+      "processing_seconds": 0.06138812500284985
+    },
+    {
+      "id": "8191082565574299035",
+      "audio_seconds": 12.66,
+      "processing_seconds": 0.08087866700225277
+    },
+    {
+      "id": "8222851227221072873",
+      "audio_seconds": 9.24,
+      "processing_seconds": 0.05549116700422019
+    },
+    {
+      "id": "8296538110626558656",
+      "audio_seconds": 10.98,
+      "processing_seconds": 0.06731179200141924
+    },
+    {
+      "id": "8303754899484132548",
+      "audio_seconds": 11.76,
+      "processing_seconds": 0.07257858299999498
+    },
+    {
+      "id": "8304420483726766763",
+      "audio_seconds": 20.7,
+      "processing_seconds": 0.11934616700455081
+    },
+    {
+      "id": "8329708842427800512",
+      "audio_seconds": 12.24,
+      "processing_seconds": 0.0736842499973136
+    },
+    {
+      "id": "8331748453612199733",
+      "audio_seconds": 14.7,
+      "processing_seconds": 0.08358658299403032
+    },
+    {
+      "id": "8335462757417232002",
+      "audio_seconds": 14.7,
+      "processing_seconds": 0.08362004200171214
+    },
+    {
+      "id": "8354050750287760321",
+      "audio_seconds": 9.66,
+      "processing_seconds": 0.06324029200186487
+    },
+    {
+      "id": "8364549256464397068",
+      "audio_seconds": 13.68,
+      "processing_seconds": 0.09320124999794643
+    },
+    {
+      "id": "8374524168697212500",
+      "audio_seconds": 11.76,
+      "processing_seconds": 0.06959904100222047
+    },
+    {
+      "id": "8390110229302200912",
+      "audio_seconds": 12.72,
+      "processing_seconds": 0.07495616599771893
+    },
+    {
+      "id": "8405968178415045776",
+      "audio_seconds": 12.12,
+      "processing_seconds": 0.07480541699624155
+    },
+    {
+      "id": "8411721501771677734",
+      "audio_seconds": 11.94,
+      "processing_seconds": 0.0700192500007688
+    },
+    {
+      "id": "8422190415844999047",
+      "audio_seconds": 10.5,
+      "processing_seconds": 0.06930325000575976
+    },
+    {
+      "id": "8424269702632019222",
+      "audio_seconds": 14.76,
+      "processing_seconds": 0.07949412499874597
+    },
+    {
+      "id": "8469897669700453197",
+      "audio_seconds": 17.28,
+      "processing_seconds": 0.08825133299978916
+    },
+    {
+      "id": "8515340690382977049",
+      "audio_seconds": 15.9,
+      "processing_seconds": 0.09546129199588904
+    },
+    {
+      "id": "8557294075673874076",
+      "audio_seconds": 12.72,
+      "processing_seconds": 0.06827912500011735
+    },
+    {
+      "id": "8573782166158877789",
+      "audio_seconds": 18.06,
+      "processing_seconds": 0.09949270800279919
+    },
+    {
+      "id": "8584498161630495815",
+      "audio_seconds": 12.18,
+      "processing_seconds": 0.07505020900134696
+    },
+    {
+      "id": "8587244987386713719",
+      "audio_seconds": 12.0,
+      "processing_seconds": 0.0816367090010317
+    },
+    {
+      "id": "859649707283246382",
+      "audio_seconds": 14.4,
+      "processing_seconds": 0.10311375000310363
+    },
+    {
+      "id": "8607879699716352420",
+      "audio_seconds": 12.48,
+      "processing_seconds": 0.07208620799792698
+    },
+    {
+      "id": "8608190043567080680",
+      "audio_seconds": 11.58,
+      "processing_seconds": 0.0797467919983319
+    },
+    {
+      "id": "862864131395784362",
+      "audio_seconds": 11.82,
+      "processing_seconds": 0.07769279099738924
+    },
+    {
+      "id": "8630297326077531825",
+      "audio_seconds": 13.8,
+      "processing_seconds": 0.08729304099688306
+    },
+    {
+      "id": "8667774496344331085",
+      "audio_seconds": 8.64,
+      "processing_seconds": 0.05397595799877308
+    },
+    {
+      "id": "867077847664742462",
+      "audio_seconds": 8.94,
+      "processing_seconds": 0.059806917000969406
+    },
+    {
+      "id": "8675387189699865422",
+      "audio_seconds": 20.94,
+      "processing_seconds": 0.11651912499655737
+    },
+    {
+      "id": "8675814957598723431",
+      "audio_seconds": 24.72,
+      "processing_seconds": 0.13236458400206175
+    },
+    {
+      "id": "8683099911166631378",
+      "audio_seconds": 9.36,
+      "processing_seconds": 0.06543925000005402
+    },
+    {
+      "id": "8740859839695260023",
+      "audio_seconds": 17.4,
+      "processing_seconds": 0.10857916699751513
+    },
+    {
+      "id": "8748803648225771268",
+      "audio_seconds": 10.74,
+      "processing_seconds": 0.07497329199395608
+    },
+    {
+      "id": "8750301818867079175",
+      "audio_seconds": 14.04,
+      "processing_seconds": 0.08044916700600879
+    },
+    {
+      "id": "8752038721802252119",
+      "audio_seconds": 16.74,
+      "processing_seconds": 0.10021345899440348
+    },
+    {
+      "id": "8755077136794960968",
+      "audio_seconds": 13.08,
+      "processing_seconds": 0.07092270899738651
+    },
+    {
+      "id": "877296300632288928",
+      "audio_seconds": 9.36,
+      "processing_seconds": 0.06036279199906858
+    },
+    {
+      "id": "8825561470772782263",
+      "audio_seconds": 17.52,
+      "processing_seconds": 0.10951175000082003
+    },
+    {
+      "id": "8827552775400780025",
+      "audio_seconds": 8.46,
+      "processing_seconds": 0.05893474999902537
+    },
+    {
+      "id": "8922261396806111795",
+      "audio_seconds": 27.06,
+      "processing_seconds": 0.1540967500041006
+    },
+    {
+      "id": "8946879378362047186",
+      "audio_seconds": 10.08,
+      "processing_seconds": 0.06684812500316184
+    },
+    {
+      "id": "9004666385886001303",
+      "audio_seconds": 13.38,
+      "processing_seconds": 0.0834480409976095
+    },
+    {
+      "id": "901452521324373447",
+      "audio_seconds": 6.48,
+      "processing_seconds": 0.05184566699608695
+    },
+    {
+      "id": "901847157154231545",
+      "audio_seconds": 14.7,
+      "processing_seconds": 0.08845183299854398
+    },
+    {
+      "id": "9026361562934156346",
+      "audio_seconds": 14.1,
+      "processing_seconds": 0.07682475000183331
+    },
+    {
+      "id": "9046710772773483646",
+      "audio_seconds": 11.46,
+      "processing_seconds": 0.07991529099672334
+    },
+    {
+      "id": "9089716818603015457",
+      "audio_seconds": 11.22,
+      "processing_seconds": 0.06973558299796423
+    },
+    {
+      "id": "9093374684699306939",
+      "audio_seconds": 11.34,
+      "processing_seconds": 0.06591145799757214
+    },
+    {
+      "id": "9096638715263653617",
+      "audio_seconds": 13.74,
+      "processing_seconds": 0.09131112500472227
+    },
+    {
+      "id": "9135739112972988358",
+      "audio_seconds": 18.3,
+      "processing_seconds": 0.09448570799577283
+    },
+    {
+      "id": "9186244155770005872",
+      "audio_seconds": 14.4,
+      "processing_seconds": 0.08582600000227103
+    },
+    {
+      "id": "9189089425724885783",
+      "audio_seconds": 15.24,
+      "processing_seconds": 0.08287529200606514
+    },
+    {
+      "id": "9291057059247739770",
+      "audio_seconds": 13.26,
+      "processing_seconds": 0.0795780000044033
+    },
+    {
+      "id": "9306707928443027514",
+      "audio_seconds": 10.02,
+      "processing_seconds": 0.062463791997288354
+    },
+    {
+      "id": "9307975045224062942",
+      "audio_seconds": 15.24,
+      "processing_seconds": 0.10635741599980975
+    },
+    {
+      "id": "9345769135546821811",
+      "audio_seconds": 11.52,
+      "processing_seconds": 0.06807991600362584
+    },
+    {
+      "id": "9351814736985846122",
+      "audio_seconds": 13.68,
+      "processing_seconds": 0.0796215000009397
+    },
+    {
+      "id": "9357304065311402920",
+      "audio_seconds": 11.58,
+      "processing_seconds": 0.08741154200106394
+    },
+    {
+      "id": "9359017081478539292",
+      "audio_seconds": 12.78,
+      "processing_seconds": 0.08580300000176067
+    },
+    {
+      "id": "9364520089078562923",
+      "audio_seconds": 10.74,
+      "processing_seconds": 0.06798479200369911
+    },
+    {
+      "id": "9370638671256700832",
+      "audio_seconds": 10.92,
+      "processing_seconds": 0.06723916600458324
+    },
+    {
+      "id": "9372343415014392656",
+      "audio_seconds": 12.72,
+      "processing_seconds": 0.07456320799974492
+    },
+    {
+      "id": "9386897657966184756",
+      "audio_seconds": 15.3,
+      "processing_seconds": 0.0824867080009426
+    },
+    {
+      "id": "9410611169796178721",
+      "audio_seconds": 12.84,
+      "processing_seconds": 0.08115645799989579
+    },
+    {
+      "id": "9411178322869123316",
+      "audio_seconds": 10.2,
+      "processing_seconds": 0.07137029099976644
+    },
+    {
+      "id": "9423894720401468992",
+      "audio_seconds": 10.62,
+      "processing_seconds": 0.07597508299659239
+    },
+    {
+      "id": "94413011129727590",
+      "audio_seconds": 16.56,
+      "processing_seconds": 0.10044887499680044
+    },
+    {
+      "id": "9444051518492778605",
+      "audio_seconds": 13.74,
+      "processing_seconds": 0.08979795899358578
+    },
+    {
+      "id": "9449081807120194061",
+      "audio_seconds": 14.1,
+      "processing_seconds": 0.09951749999891035
+    },
+    {
+      "id": "9518252661993015549",
+      "audio_seconds": 28.2,
+      "processing_seconds": 0.15660974999627797
+    },
+    {
+      "id": "9528047539624580511",
+      "audio_seconds": 14.7,
+      "processing_seconds": 0.08381320800253889
+    },
+    {
+      "id": "9528879329404409932",
+      "audio_seconds": 16.98,
+      "processing_seconds": 0.11318795800616499
+    },
+    {
+      "id": "9537409357416123380",
+      "audio_seconds": 20.58,
+      "processing_seconds": 0.16377754100540187
+    },
+    {
+      "id": "9552781918205264174",
+      "audio_seconds": 7.8,
+      "processing_seconds": 0.061206958002003375
+    },
+    {
+      "id": "9555611624892683517",
+      "audio_seconds": 17.04,
+      "processing_seconds": 0.11651312500180211
+    },
+    {
+      "id": "9583505696668111313",
+      "audio_seconds": 14.7,
+      "processing_seconds": 0.10031025000353111
+    },
+    {
+      "id": "9607808922821374420",
+      "audio_seconds": 9.78,
+      "processing_seconds": 0.06510091700329212
+    },
+    {
+      "id": "9686400537183497468",
+      "audio_seconds": 14.76,
+      "processing_seconds": 0.10020758300379384
+    },
+    {
+      "id": "9773172774939120824",
+      "audio_seconds": 10.02,
+      "processing_seconds": 0.06695729200146161
+    },
+    {
+      "id": "9778390251793603865",
+      "audio_seconds": 13.98,
+      "processing_seconds": 0.09320879200095078
+    },
+    {
+      "id": "9782646375065582256",
+      "audio_seconds": 8.82,
+      "processing_seconds": 0.060754291000193916
+    },
+    {
+      "id": "9834871694265079168",
+      "audio_seconds": 14.28,
+      "processing_seconds": 0.0842778339938377
+    },
+    {
+      "id": "9888780945406164408",
+      "audio_seconds": 13.14,
+      "processing_seconds": 0.09202662500320002
+    },
+    {
+      "id": "9902488023100439844",
+      "audio_seconds": 13.26,
+      "processing_seconds": 0.08937979100301163
+    },
+    {
+      "id": "9927640609089529853",
+      "audio_seconds": 13.5,
+      "processing_seconds": 0.08463816699804738
+    },
+    {
+      "id": "9932737964364728323",
+      "audio_seconds": 11.82,
+      "processing_seconds": 0.0964349999994738
+    },
+    {
+      "id": "9975897670828381298",
+      "audio_seconds": 17.1,
+      "processing_seconds": 0.09798120799678145
+    }
+  ],
+  "environment": {
+    "machine": "arm64",
+    "chip": "Apple M5 Max",
+    "memory_bytes": 137438953472,
+    "os": "macOS 27.2",
+    "python": "3.12.15",
+    "haas_ja_local": "0.1.0",
+    "git_commit": "4a3813206a7406ab7b84739a037aac2fc7fd4c63",
+    "git_dirty": false,
+    "versions": {
+      "mlx": "0.32.4",
+      "onnxruntime": "1.31.1",
+      "torch": "2.15.0",
+      "numpy": "2.5.4",
+      "jacer": "1.2.0",
+      "psutil": "7.2.2"
+    },
+    "model": "var/lite15/g166-v2",
+    "source_sha256": "1c1f202b7d832883c6e12e4866ef90cf3d4c1e30a46ce4f0a4616b5b7c81289d",
+    "backend": "mlx",
+    "variant": null,
+    "threads": null,
+    "compute_dtype": "encoder mlx.core.bfloat16, decoder/joint mlx.core.float32",
+    "mlx_enable_tf32": "0",
+    "mlx_device": "Device(gpu, 0)"
+  },
+  "mlx_peak_memory_bytes": 840456195,
+  "mlx_peak_memory_bytes_after_load": 666370087
+}

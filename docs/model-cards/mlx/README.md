@@ -19,159 +19,27 @@ tags:
 
 # Haas-ja-v1.0-mlx
 
-[English version below](#english)
+[English](#english)
 
-**非公式の変換物です。** [third-intelligence/Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0)のMLX版です。Third Intelligence, Inc.とは提携・承認・後援の関係にありません。
+**Appleシリコン搭載のMacで、日本語音声をオフラインで文字に起こせます。** 元のbf16重みを保持したMLX版です。モデル一式は **1,232.12 MB**。asr-ja-bench v1.1のFLEURSで文字誤り率（CER）は **3.65%** でした。
 
-重みは元のbf16の値を保持し、軸の並べ替えと推論に不要な`num_batches_tracked`の除去だけを行います。Hugging Face上の分類はquantizedですが、量子化していません。
-
-線形層を8bitに量子化した版（約0.73GB）: [basyauma-tech/Haas-ja-v1.0-mlx-8bit](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx-8bit)
-
-## 概要・環境
-
-元モデルはFastConformerエンコーダとTDTデコーダ（予測ネットワークはKimi Delta Attention）で、公式の実行環境はLinuxとNVIDIA GPU（NeMo 2.7）に限られます。
-
-- Apple SiliconのMac専用。NeMo・CUDA・Triton不要。推論コード: [haas-ja-local](https://github.com/basyauma-tech/haas-ja-local)。
-- Python 3.12（>=3.12,<3.13）。実行時依存はmlx・numpy・sentencepiece・soundfile・soxr。torch不要。重み用に約1.2GB必要。
-- 検証機はApple M5 Max（128GB）、macOS 27.2、mlx 0.32.4の1台のみ。
+合同会社馬車馬テクノロジーズがThird Intelligenceの[Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0)を変換した非公式版です。軸の並べ替えと推論に不要な `num_batches_tracked` の除去だけを行い、重みは再量子化していません。
 
 ## 使い方
 
-`hf`は`huggingface_hub`に付属（必要なら`pip install huggingface_hub`）。
+Appleシリコン搭載のMacで、Python 3.12とGitを用意します。`audio.wav` を手元の音声ファイルに置き換えてください。
 
-```sh
-pip install "haas-ja-local[mlx] @ git+https://github.com/basyauma-tech/haas-ja-local"
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install huggingface_hub "haas-ja-local[mlx] @ git+https://github.com/basyauma-tech/haas-ja-local.git"
 hf download basyauma-tech/Haas-ja-v1.0-mlx --local-dir Haas-ja-v1.0-mlx
+haas-ja-local transcribe Haas-ja-v1.0-mlx "audio.wav"
 ```
 
-```python
-from haas_ja_local import load_audio, load_model, transcribe
+トークンごとの時刻を出力するには、文字起こしコマンドの末尾に `--json --timestamps` を追加します。
 
-backend, tokenizer = load_model("Haas-ja-v1.0-mlx")
-result = transcribe(backend, tokenizer, load_audio("audio.wav"))
-print(result.text)
-```
-
-```sh
-haas-ja-local transcribe Haas-ja-v1.0-mlx audio.wav
-```
-
-- 入力: soundfile対応形式（WAV・FLACなど）。複数チャンネルは平均してモノラル化し、soxrで16kHzに変換。
-- 長時間音声: 30秒超を逐次分割。各断片の先頭から30秒±2秒内で、最も静かな0.1秒窓の中心を切断点とし、認識結果を連結。
-- Metalキャッシュ: 既定1GiB。`HaasMLX.load`の`cache_limit_bytes`で変更（`None`は設定しない）。
-- 時刻: `--json --timestamps`で1ファイル1行のJSON。トークンごとの開始・終了秒を80ms刻みで出力。複数バイトトークンの文字は1件に統合。
-
-```sh
-haas-ja-local transcribe Haas-ja-v1.0-mlx audio.wav --json --timestamps
-```
-
-```json
-{"file": "audio.wav", "text": "今日は良い天気ですね。", "tokens": [{"text": "今", "start": 0.0, "end": 0.32}, {"text": "日は", "start": 0.32, "end": 0.64}, {"text": "良", "start": 0.64, "end": 0.88}, {"text": "い", "start": 0.88, "end": 1.04}, {"text": "天", "start": 1.04, "end": 1.28}, {"text": "気", "start": 1.28, "end": 1.6}, {"text": "ですね", "start": 1.6, "end": 1.84}, {"text": "。", "start": 1.84, "end": 2.0}]}
-```
-
-## 精度
-
-[asr-ja-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-bench) v1.1、[jacer](https://github.com/third-intelligence/jacer) v1.2.0で測定。単位は%。
-
-| サブセット | 発話数 | 音声（時間） | 指標 | この変換 | 公表値 | 差（ポイント） |
-|---|---:|---:|---|---:|---:|---:|
-| FLEURS | 650 | 2.36 | CER strict | 3.65 | 3.65〜3.67 | 0.00 |
-| FLEURS | 650 | 2.36 | CER flex | 2.98 | 未照合 | - |
-| FLEURS | 650 | 2.36 | CER kana | 2.33 | 未照合 | - |
-| JVNV | 1,375 | 3.33 | CER strict | 4.51 | 4.50〜4.53 | 0.00 |
-| JVNV | 1,375 | 3.33 | CER flex | 3.06 | 未照合 | - |
-| JVNV | 1,375 | 3.33 | CER kana | 2.25 | 未照合 | - |
-
-測定条件:
-
-- `rebuild.py`で評価データを再構築し、全書き起こしのハッシュ照合に合格。JVNVの16kHz化は想定のffmpeg 7.1ではなく9.0.2のため、公式音声と微差の可能性あり。
-- 1発話ずつ認識後、サブセット全体で`jacer.cer`を1回計算（マイクロ平均）。3指標とも句読点・空白を除外。全発話30秒以下で分割なし。
-- 上記M5 Max、Metal、バッチ1。エンコーダbf16、予測・結合ネットワークfloat32。
-- 公表値は公式asr-ja-bench v1.1（NeMo・bf16・H200）。モデルカードと公開記事の小数第2位の差を幅で表示。差は近い端との差、範囲内は0。
-- 精度調整なしの初回実行。
-
-未測定: JSUT basic5000・TEDxJP-10K・SpeechBSD（5サブセットの重み付きCERなし）、Intel Mac、メモリ16GB以下、バッチ2以上、同一話者が話し続ける実際の長時間録音。
-
-詳細・再現手順: [精度と速度](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-11-08-mac-mlx.md)、[数値一致](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-11-08-mac-numerics.md)。
-
-MLX版（bf16）とPyTorch参照実装（float32）の比較では、FLEURS 650発話中632発話（97.2%）でトークン列と本文が一致し、異なる18発話のうち12発話は句読点だけの違いでした。
-
-## 実装の確認
-
-PyTorch参照実装は、同じチェックポイントから第三者が書き出したfloat32のONNXとFLEURSの6発話で比較し、最大誤差はlog-mel 9.54e-07、エンコーダ出力（相対）4.36e-06、結合ネットワーク出力（相対）1.16e-06、トークン列は6発話すべて一致でした。
-
-## 速度とメモリ
-
-FLEURS全650発話から先頭3発話のウォームアップを除外した647発話、2.35時間。上記環境・計算型、バッチ1で逐次認識。音声読み込みを除く認識時間。GB＝10^9バイト。
-
-| 項目 | 既定（キャッシュ上限1GiB） | 上限なし（参考、注） |
-|---|---:|---:|
-| RTFx（1発話ごとの中央値） | 254.2 | 250.9 |
-| RTFx（合計音声÷合計処理時間） | 256.1 | 255.9 |
-| ピークRSS | 1.57GB | 2.68GB |
-| mlxのピーク割り当て（`mx.get_peak_memory()`） | 1.76GB | 1.82GB |
-| macOSのピークメモリフットプリント | 3.19GB | 14.40GB |
-
-- 上限なしのフットプリントのみ同条件の再実行値。他は初回。
-- 上限なし: 1発話の中央値0.050秒、モデル読み込み0.15秒（OSキャッシュ済み）。
-- CLIで33.8分（2,026.5秒）を68分割: 起動・モデル読み込み込み6.97秒、最大RSS 1.74GB、ピークフットプリント3.48GB。
-- 元モデルの公表RTFxはNVIDIA H200・バッチ512のため比較不可。
-- 同じ33.8分音声で上限なしではフットプリント13.96GB。実使用は1.25GBで一定。解放済みMetalバッファの保持でありリークではなく、既定の上限はこの増加を抑えるため。
-
-## ファイル一覧
-
-| ファイル | 内容 |
-|---|---|
-| `model.safetensors` | bf16、1,231,827,296バイト、SHA-256: `96600ed4ca8a4d9d45e6ed6bfd276ab9109da3f1c9e20e2bb0870e6f894fe5e4` |
-| `config.json` | |
-| `tokenizer.model` | SentencePiece BPE、3,072トークン |
-| `LICENSE` | |
-| `NOTICE` | |
-
-## 制限事項
-
-- 元モデル同様、フィラー（「えー」「あの」）が抜けやすく、漢字・かな・数字の表記指定は不可。
-- 無音・雑音で短語を出す可能性あり。10秒の無音・弱いホワイトノイズの合成音声4種では出力なし。実録音は未確認。
-- 30秒超の分割でCERが悪化。FLEURS 150発話を連結した33.8分音声のCER strictは、発話別4.10%、約30秒分割6.44%、PyTorch（float32）6.39%。MLXの数値誤差ではなく、モデルと公式`transcribe_longform`に沿った分割規則による。
-- 悪化の約1ポイントは異話者の連結（発話を切らず30秒以内にまとめても5.08%）。同一話者の実録音では小さい可能性あり。残り約1.4ポイントは発話途中の切断（67境界中50）。
-- バッチ1のみ。ストリーミング・話者ラベル・公式Haas-ASRのカスタム語彙は未対応。
-- 時刻は単語単位ではない。
-
-## ライセンスと帰属
-
-- 重み・推論コード: Apache-2.0。元重みは[third-intelligence/Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0)（Copyright Third Intelligence, Inc.）。帰属は`NOTICE`。「Haas」は変換元を示す名称。
-- 参考実装: [NVIDIA NeMo](https://github.com/NVIDIA/NeMo)、[third-intelligence/Haas-ASR](https://github.com/third-intelligence/Haas-ASR)（公式推論パッケージ）、[matsuurajun/haas-mlx](https://github.com/matsuurajun/haas-mlx)、[Sanami/haas-ja-onnx](https://huggingface.co/Sanami/haas-ja-onnx)はApache-2.0。[flash-linear-attention](https://github.com/fla-org/flash-linear-attention)はMIT。
-- Sanamiのfloat32 ONNXは数値比較のみで、重みは再配布しない。
-- 評価データ: FLEURSはCC BY 4.0、JVNVはCC BY-SA 4.0。同梱・再配布しない。
-
----
-
-# English
-
-**This is an unofficial conversion** of [third-intelligence/Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) to MLX. It is not affiliated with, endorsed by, or sponsored by Third Intelligence, Inc.
-
-Original bf16 values are preserved; only tensor axes are rearranged and unused `num_batches_tracked` values removed. Hugging Face classifies it as quantized, but no quantization is applied.
-
-Version with 8-bit linear layers (about 0.73 GB): [basyauma-tech/Haas-ja-v1.0-mlx-8bit](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx-8bit)
-
-## Overview and requirements
-
-The original model uses a FastConformer encoder and a TDT decoder (Kimi Delta Attention prediction network); the official runtime is limited to Linux with NVIDIA GPUs (NeMo 2.7).
-
-- Apple Silicon Macs only; no NeMo, CUDA or Triton. Inference code: [haas-ja-local](https://github.com/basyauma-tech/haas-ja-local).
-- Python 3.12 (>=3.12,<3.13); mlx, numpy, sentencepiece, soundfile, soxr. No torch needed. Allow about 1.2 GB for weights.
-- Tested on one Apple M5 Max (128 GB), macOS 27.2, mlx 0.32.4.
-
-## Usage
-
-`hf` comes with `huggingface_hub` (`pip install huggingface_hub` if needed).
-
-```sh
-pip install "haas-ja-local[mlx] @ git+https://github.com/basyauma-tech/haas-ja-local"
-hf download basyauma-tech/Haas-ja-v1.0-mlx --local-dir Haas-ja-v1.0-mlx
-haas-ja-local transcribe Haas-ja-v1.0-mlx audio.wav
-haas-ja-local transcribe Haas-ja-v1.0-mlx audio.wav --json --timestamps
-```
+### Pythonから使う
 
 ```python
 from haas_ja_local import load_audio, load_model, transcribe
@@ -180,82 +48,175 @@ backend, tokenizer = load_model("Haas-ja-v1.0-mlx")
 print(transcribe(backend, tokenizer, load_audio("audio.wav")).text)
 ```
 
-- Input: soundfile formats (WAV, FLAC, etc.). Channels are averaged to mono; soxr resamples to 16 kHz.
-- Long audio: split sequentially above 30 seconds. Each cut is the centre of the quietest 0.1-second window within 30 ± 2 seconds of the piece's start. Results are joined.
-- Metal cache: 1 GiB default; change `cache_limit_bytes` in `HaasMLX.load` (`None` leaves it unchanged).
-- Times: `--json --timestamps` emits one JSON line per file, with token start/end seconds in 80 ms steps. Multiple byte tokens for one character are merged.
+## モデルの比較
 
-## Accuracy
+評価タグを開くと、各形式のファイルサイズ、SHA-256、誤りの内訳、速度の測定結果をJSONで確認できます。CERは低いほど高精度です。
 
-[asr-ja-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-bench) v1.1, [jacer](https://github.com/third-intelligence/jacer) v1.2.0; values in %.
+| 形式 | 評価タグ（JSON） | 保存容量 | FLEURS CER | JVNV CER |
+| --- | --- | ---: | ---: | ---: |
+| [MLX bf16](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx) | [mlx-bf16](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx/blob/main/evaluation/mlx-bf16.json) | 1,232.12 MB | 3.6550% | 4.5137% |
+| [MLX 8bit](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx-8bit) | [mlx-8bit](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx-8bit/blob/main/evaluation/mlx-8bit.json) | 728.17 MB | 3.6825% | 4.4889% |
+| [ONNX fp32](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-onnx) | [onnx-fp32](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-onnx/blob/main/evaluation/onnx-fp32.json) | 2,464.30 MB | 3.6886% | 4.5199% |
+| [ONNX int8](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-onnx) | [onnx-int8](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-onnx/blob/main/evaluation/onnx-int8.json) | 620.58 MB | 4.0529% | 4.4332% |
 
-| Subset | Utterances | Audio (hours) | Metric | This conversion | Published | Difference (points) |
-|---|---:|---:|---|---:|---:|---:|
-| FLEURS | 650 | 2.36 | CER strict | 3.65 | 3.65–3.67 | 0.00 |
-| FLEURS | 650 | 2.36 | CER flex | 2.98 | not compared | - |
-| FLEURS | 650 | 2.36 | CER kana | 2.33 | not compared | - |
-| JVNV | 1,375 | 3.33 | CER strict | 4.51 | 4.50–4.53 | 0.00 |
-| JVNV | 1,375 | 3.33 | CER flex | 3.06 | not compared | - |
-| JVNV | 1,375 | 3.33 | CER kana | 2.25 | not compared | - |
+![日本語音声認識4形式のFLEURS・JVNVの文字誤り率と保存容量](assets/comparison-ja.png)
 
-Conditions:
+1 MBは100万バイトです。容量には各形式のモデルファイル、設定、辞書、ライセンスと帰属表示を含みます。ONNXは共通の前処理ファイルと選んだ形式のチェックサムも含みます。
 
-- Data rebuilt with `rebuild.py`; all transcript hashes passed. JVNV resampling to 16 kHz used ffmpeg 9.0.2 instead of the expected 7.1, so audio may differ slightly.
-- Utterances transcribed individually; one `jacer.cer` call per subset (micro-average). All three metrics ignore punctuation/spaces. All utterances ≤30 seconds; no splitting.
-- M5 Max setup above, Metal, batch 1; bf16 encoder, float32 prediction/joint networks.
-- Published: official asr-ja-bench v1.1 (NeMo, bf16, H200). Model-card/blog differences in the second decimal place form the range. Differences use the nearer endpoint, or 0 within the range.
-- First run; no accuracy tuning.
+容量をさらに抑えた [Haas-ja-v1.0-lite](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-lite) も公開しています。Liteの評価にはGoogle FLEURSの配布WAVとビーム幅6を使用しており、この表とは音声形式と復号条件が異なります。
 
-Not measured: JSUT basic5000, TEDxJP-10K, SpeechBSD (no weighted CER across all five subsets); Intel Macs; ≤16 GB machines; batch sizes ≥2; real long recordings of one continuous speaker.
+## 認識精度
 
-Details/reproduction (Japanese): [accuracy and speed](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-11-08-mac-mlx.md), [numerical agreement](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-11-08-mac-numerics.md).
+[asr-ja-bench v1.1](https://huggingface.co/datasets/third-intelligence/asr-ja-bench)のFLEURS（日本語650発話）とJVNV（1,375発話）を使いました。各発話をバッチ1で貪欲復号し、jacer 1.2.0で採点しました。strict CERは正規化後の置換・削除・挿入の総数を参照文字数の合計で割った値です。
 
-MLX (bf16) and the PyTorch reference (float32) matched in both token sequences and text on 632 of 650 FLEURS utterances (97.2%); 12 of the 18 differing utterances differed only in punctuation.
+| 形式 | データ | 誤り数 / 参照文字数 | strict | flex | kana |
+| --- | --- | ---: | ---: | ---: | ---: |
+| MLX bf16 | FLEURS | 1,194 / 32,668 | 3.65% | 2.98% | 2.33% |
+| MLX bf16 | JVNV | 2,188 / 48,475 | 4.51% | 3.06% | 2.25% |
 
-## Implementation verification
+flexは表記の違いを一部許容し、kanaは読み仮名で比較します。JVNVはFFmpeg 9.0.2で16 kHzに変換したため、ベンチマーク指定の7.1による変換と波形にわずかな差が生じる可能性があります。
 
-The PyTorch reference was compared on 6 FLEURS utterances against third-party float32 ONNX exported from the same checkpoint: maximum errors were 9.54e-07 for log-mel, 4.36e-06 for encoder output (relative), and 1.16e-06 for joint network output (relative); token sequences matched on all 6 utterances.
+MLX版はFLEURS全650件のうち632件でPyTorchのfloat32参照実装とトークン列と認識結果が一致しました。異なる18件のうち12件は句読点の違いでした。
 
-## Speed and memory
+## 速度とメモリ
 
-647 of 650 FLEURS utterances, 2.35 hours, excluding three warm-ups. Same setup/precision as above, batch 1, sequential. Transcription time excludes audio reading. GB = 10^9 bytes.
+Apple M5 Max（128 GB）、macOS 27.2、Python 3.12.15での測定です。FLEURSの先頭3件でウォームアップし、残り647件の音声8,473.62秒を順に処理しました。合計RTFxは音声の総秒数を認識処理の総秒数で割った値です。モデルと音声の読み込み時間は含みません。
 
-| Item | Default (1 GiB cache cap) | No cap (reference, see note) |
-|---|---:|---:|
-| RTFx (median per utterance) | 254.2 | 250.9 |
-| RTFx (total audio / total processing time) | 256.1 | 255.9 |
-| Peak RSS | 1.57 GB | 2.68 GB |
-| mlx peak allocation (`mx.get_peak_memory()`) | 1.76 GB | 1.82 GB |
-| macOS peak memory footprint | 3.19 GB | 14.40 GB |
+| 形式 | 実行条件 | 合計RTFx | RTFx中央値 | ピークRSS |
+| --- | --- | ---: | ---: | ---: |
+| MLX bf16 | Metal | 263.4 | 260.1 | 1.57 GB |
+| MLX 8bit | Metal | 226.6 | 223.3 | 1.09 GB |
 
-- Only the uncapped footprint is from a same-condition rerun; other values are from the first run.
-- Uncapped: median 0.050 seconds/utterance; loading 0.15 seconds with files in the OS cache.
-- CLI, 33.8 minutes (2,026.5 seconds), 68 pieces: 6.97 seconds including startup/loading; maximum RSS 1.74 GB, peak footprint 3.48 GB.
-- Published RTFx uses NVIDIA H200, batch 512; not comparable.
-- Uncapped on the same 33.8-minute file: footprint 13.96 GB, active memory constant at 1.25 GB. Retained freed Metal buffers, not a leak; the default cap limits this growth.
+MLX 0.32.4で、キャッシュ上限を1 GiBにそろえた比較です。8bit版は必要なメモリが少なく、このMacではbf16版のほうが高速でした。
 
-## Files
+[測定条件と再現手順](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-11-08-mac-mlx-quant.md) · [bf16版の詳細](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-11-08-mac-mlx.md) · [数値検証](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-11-08-mac-numerics.md) · [推論コード](https://github.com/basyauma-tech/haas-ja-local)
 
-| File | Contents |
-|---|---|
-| `model.safetensors` | bf16; 1,231,827,296 bytes; SHA-256: `96600ed4ca8a4d9d45e6ed6bfd276ab9109da3f1c9e20e2bb0870e6f894fe5e4` |
-| `config.json` | |
-| `tokenizer.model` | SentencePiece BPE, 3,072 tokens |
-| `LICENSE` | |
-| `NOTICE` | |
+## 配布ファイル
 
-## Limitations
+ファイルごとのバイト数とSHA-256は、比較表の評価タグから確認できます。JSONには評価時の設定と集計値を収録し、音声や書き起こしは含めていません。
 
-- As with the original model, fillers ("えー", "あの") may be omitted; kanji/kana/numeral style cannot be selected.
-- Silence/noise may produce short words. Four synthetic 10-second silence/weak-white-noise inputs produced none; real recordings untested.
-- Splitting above 30 seconds raises CER. For 150 FLEURS utterances joined into 33.8 minutes, CER strict: 4.10% individually, 6.44% with ~30-second splits, 6.39% in PyTorch (float32). This reflects the model and splitting rule following official `transcribe_longform`, rather than MLX numerics.
-- About 1 point comes from joining different speakers (5.08% even when grouping intact utterances into ≤30 seconds); this may be smaller with one continuous speaker. About 1.4 points come from mid-utterance cuts (50 of 67 boundaries).
-- Batch 1 only. No streaming, speaker labels or official Haas-ASR custom vocabulary.
-- Word timestamps are not supported.
+| ファイル | バイト数 | SHA-256 |
+| --- | ---: | --- |
+| `config.json` | 640 | `907721ac7efa8454a35ae492314e6de5fa8e9722d42b783963ae293d8f41f11b` |
+| `tokenizer.model` | 279,711 | `9bd7bcdff62e43200001cd4c258d22e475b7b3b1e0f64f8be8e6e046f402f38c` |
+| `LICENSE` | 11,358 | `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30` |
+| `NOTICE` | 753 | `819fdc2a344ca16f714d1cdcec03a583e1e9c017ac7da710b505b4373b58393f` |
+| `model.safetensors` | 1,231,827,296 | `96600ed4ca8a4d9d45e6ed6bfd276ab9109da3f1c9e20e2bb0870e6f894fe5e4` |
 
-## License and attribution
+## 制限事項
 
-- Weights/code: Apache-2.0. Source weights: [third-intelligence/Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0), Copyright Third Intelligence, Inc. Attribution: `NOTICE`. "Haas" identifies the source.
-- References: [NVIDIA NeMo](https://github.com/NVIDIA/NeMo), [third-intelligence/Haas-ASR](https://github.com/third-intelligence/Haas-ASR) (official inference package), [matsuurajun/haas-mlx](https://github.com/matsuurajun/haas-mlx), [Sanami/haas-ja-onnx](https://huggingface.co/Sanami/haas-ja-onnx): Apache-2.0. [flash-linear-attention](https://github.com/fla-org/flash-linear-attention): MIT.
-- Sanami's float32 ONNX is used only for numerical comparison; its weights are not redistributed.
-- Evaluation data: FLEURS CC BY 4.0; JVNV CC BY-SA 4.0. Neither included nor redistributed.
+音声は16 kHzのモノラルに変換します。30秒を超える録音は静かな位置で分割するため、文の途中で切れると精度が下がることがあります。発話の重なりや雑音、固有名詞に注意してください。フィラーが省略されたり、無音でも短い語が出力されたりすることがあります。
+
+FLEURSの150発話を使ったMLX bf16の比較では、発話ごとのstrict CERが4.10%、33.8分に連結して自動分割した場合は6.44%でした。
+
+この実装はファイルを1件ずつ処理します。時刻はトークン単位で、80ミリ秒刻みです。話者の識別、ストリーミング認識、カスタム語彙には対応していません。
+
+## ライセンスと帰属
+
+元モデルの著作権はThird Intelligence, Inc.に帰属します。本モデルは同社の提携・承認・後援を受けていない非公式の派生版です。
+
+重みと推論コードは[Apache License 2.0](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx/blob/main/LICENSE)で提供します。帰属表示は[NOTICE](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx/blob/main/NOTICE)をご覧ください。
+
+参考にした実装は[NVIDIA NeMo](https://github.com/NVIDIA/NeMo), [Haas-ASR](https://github.com/third-intelligence/Haas-ASR), [haas-mlx](https://github.com/matsuurajun/haas-mlx), [Sanami/haas-ja-onnx](https://huggingface.co/Sanami/haas-ja-onnx)（Apache-2.0）と[flash-linear-attention](https://github.com/fla-org/flash-linear-attention)（MIT）です。Sanami版は数値の比較にのみ使用しています。評価音声のライセンスはFLEURSがCC BY 4.0、JVNVがCC BY-SA 4.0です。
+
+---
+
+## English
+
+**Transcribe Japanese speech offline on a Mac with Apple silicon.** This MLX conversion preserves the original bf16 weights. It takes **1,232.12 MB** on disk and achieved a character error rate (CER) of **3.65%** on the FLEURS subset of asr-ja-bench v1.1.
+
+Basyauma Technologies LLC produced this unofficial conversion of [Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) by Third Intelligence. We reordered tensor axes and removed unused `num_batches_tracked` values. The weights retain their original precision.
+
+### Quick start
+
+Use Python 3.12 and Git on a Mac with Apple silicon. Replace `audio.wav` with the path to your recording.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install huggingface_hub "haas-ja-local[mlx] @ git+https://github.com/basyauma-tech/haas-ja-local.git"
+hf download basyauma-tech/Haas-ja-v1.0-mlx --local-dir Haas-ja-v1.0-mlx
+haas-ja-local transcribe Haas-ja-v1.0-mlx "audio.wav"
+```
+
+Append `--json --timestamps` to the transcription command for token timestamps.
+
+#### Python API
+
+```python
+from haas_ja_local import load_audio, load_model, transcribe
+
+backend, tokenizer = load_model("Haas-ja-v1.0-mlx")
+print(transcribe(backend, tokenizer, load_audio("audio.wav")).text)
+```
+
+### Compare formats
+
+Each evaluation tag links to a JSON file with file sizes, SHA-256 checksums, error counts and timing results. Lower CER is better.
+
+| Format | Evaluation tag (JSON) | Size on disk | FLEURS CER | JVNV CER |
+| --- | --- | ---: | ---: | ---: |
+| [MLX bf16](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx) | [mlx-bf16](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx/blob/main/evaluation/mlx-bf16.json) | 1,232.12 MB | 3.6550% | 4.5137% |
+| [MLX 8bit](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx-8bit) | [mlx-8bit](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx-8bit/blob/main/evaluation/mlx-8bit.json) | 728.17 MB | 3.6825% | 4.4889% |
+| [ONNX fp32](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-onnx) | [onnx-fp32](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-onnx/blob/main/evaluation/onnx-fp32.json) | 2,464.30 MB | 3.6886% | 4.5199% |
+| [ONNX int8](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-onnx) | [onnx-int8](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-onnx/blob/main/evaluation/onnx-int8.json) | 620.58 MB | 4.0529% | 4.4332% |
+
+![FLEURS and JVNV character error rates and storage for four Japanese ASR formats](assets/comparison-en.png)
+
+Sizes use decimal MB and include the selected weights, configuration, tokenizer, license and attribution. ONNX sizes also include shared preprocessing data and the selected variant’s checksum file.
+
+[Haas-ja-v1.0-lite](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-lite) offers smaller downloads. Its benchmark uses the original Google FLEURS WAV files and a beam width of six. The audio format and decoding settings differ from this comparison.
+
+### Recognition accuracy
+
+We used the Japanese FLEURS (650 utterances) and JVNV (1,375 utterances) subsets of [asr-ja-bench v1.1](https://huggingface.co/datasets/third-intelligence/asr-ja-bench). We decoded one utterance at a time with greedy TDT decoding and scored the results with jacer 1.2.0. Strict CER divides total substitutions, deletions and insertions by the total reference character count after normalization.
+
+| Format | Subset | Errors / characters | Strict | Flex | Kana |
+| --- | --- | ---: | ---: | ---: | ---: |
+| MLX bf16 | FLEURS | 1,194 / 32,668 | 3.65% | 2.98% | 2.33% |
+| MLX bf16 | JVNV | 2,188 / 48,475 | 4.51% | 3.06% | 2.25% |
+
+Flex allows some spelling variations. Kana compares phonetic readings. We resampled JVNV to 16 kHz with FFmpeg 9.0.2, which may yield small waveform differences from the benchmark’s specified FFmpeg 7.1.
+
+On FLEURS, MLX matched the PyTorch float32 reference in both token IDs and text on 632 of 650 utterances. In 12 of the 18 remaining cases, only punctuation differed.
+
+### Speed and memory
+
+We measured single-utterance inference on an Apple M5 Max with 128 GB of memory, macOS 27.2 and Python 3.12.15. After three warm-ups, we timed the remaining 647 FLEURS utterances (8,473.62 seconds). Aggregate RTFx divides audio duration by recognition time, excluding model and file loading.
+
+| Format | Execution | Aggregate RTFx | Median RTFx | Peak RSS |
+| --- | --- | ---: | ---: | ---: |
+| MLX bf16 | Metal | 263.4 | 260.1 | 1.57 GB |
+| MLX 8bit | Metal | 226.6 | 223.3 | 1.09 GB |
+
+Both runs used MLX 0.32.4 with a 1 GiB cache limit. The 8-bit model used less memory, while bf16 transcribed faster on this Mac.
+
+[Benchmark and reproduction notes (Japanese)](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-11-08-mac-mlx-quant.md) · [bf16 checks (Japanese)](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-11-08-mac-mlx.md) · [Numerical checks (Japanese)](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-11-08-mac-numerics.md) · [Inference code](https://github.com/basyauma-tech/haas-ja-local)
+
+### Files
+
+The evaluation tags above link to per-file byte counts and SHA-256 checksums, benchmark settings and aggregate results. Audio and transcripts are excluded.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `config.json` | 640 | `907721ac7efa8454a35ae492314e6de5fa8e9722d42b783963ae293d8f41f11b` |
+| `tokenizer.model` | 279,711 | `9bd7bcdff62e43200001cd4c258d22e475b7b3b1e0f64f8be8e6e046f402f38c` |
+| `LICENSE` | 11,358 | `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30` |
+| `NOTICE` | 753 | `819fdc2a344ca16f714d1cdcec03a583e1e9c017ac7da710b505b4373b58393f` |
+| `model.safetensors` | 1,231,827,296 | `96600ed4ca8a4d9d45e6ed6bfd276ab9109da3f1c9e20e2bb0870e6f894fe5e4` |
+
+### Limitations
+
+Audio is converted to 16 kHz mono. Recordings longer than 30 seconds are split near quiet points. A cut in the middle of speech can reduce accuracy. Check overlapping speech, noise and proper names carefully. The model can omit fillers or output short words during silence.
+
+For 150 FLEURS utterances, MLX bf16 scored 4.10% strict CER when processed individually and 6.44% after joining the audio into a 33.8-minute recording and splitting it automatically.
+
+This implementation processes one file at a time. Timestamps refer to tokens at 80 ms intervals. Speaker identification, streaming recognition and custom vocabulary are unsupported.
+
+### License and attribution
+
+Third Intelligence, Inc. holds the copyright to the source model. This unofficial derivative is independent of Third Intelligence, Inc., which does not endorse or sponsor it.
+
+The weights and inference code are available under [Apache License 2.0](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx/blob/main/LICENSE). See [NOTICE](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx/blob/main/NOTICE) for attribution.
+
+We consulted [NVIDIA NeMo](https://github.com/NVIDIA/NeMo), [Haas-ASR](https://github.com/third-intelligence/Haas-ASR), [haas-mlx](https://github.com/matsuurajun/haas-mlx), [Sanami/haas-ja-onnx](https://huggingface.co/Sanami/haas-ja-onnx) (Apache-2.0) and [flash-linear-attention](https://github.com/fla-org/flash-linear-attention) (MIT). We used the Sanami export for numerical comparison only. FLEURS is licensed under CC BY 4.0 and JVNV under CC BY-SA 4.0.

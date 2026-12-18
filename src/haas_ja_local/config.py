@@ -1,4 +1,4 @@
-"""Haas-ja-v1.0のモデル構成。"""
+"""Haas-ja-v1.0・v1.5のモデル構成。"""
 
 from __future__ import annotations
 
@@ -27,6 +27,14 @@ _YAML_INT_KEYS = {
     "n_fft": "n_fft",
     "max_symbols": "max_symbols",
 }
+
+
+def check_mode(config: HaasConfig, mode: str) -> None:
+    """modeがconfigのモデルで選べなければValueError。"""
+    if not config.modes:
+        raise ValueError(f"mode={mode!r}, but this model has no modes (Haas-ja-v1.5 has them)")
+    if mode not in config.modes:
+        raise ValueError(f"unknown mode {mode!r}; this model's modes are {list(config.modes)}")
 
 
 # MLX量子化版で使える値（mlx.core.quantizeのaffineモードのうち、このパッケージで扱うもの）
@@ -81,10 +89,22 @@ class HaasConfig:
     source_sha256: str = ""
     # MLX量子化版だけが持つ。Noneならconfig.jsonに書かない（bf16版・ONNX版は従来と同じ内容）
     quantization: QuantizationConfig | None = None
+    mobile_format: str | None = None
+    beam_width: int = 1
+    frame_ensemble: bool = False
+    # v1.5の出力スタイル。default_modeは追加ベクトルが0のモード、mode_tagsは学習済みベクトルを持つモード（その並び順）。
+    # v1.0は空で、config.jsonにも書かない
+    default_mode: str = "verbatim"
+    mode_tags: tuple[str, ...] = ()
 
     @property
     def blank_id(self) -> int:
         return self.vocab_size
+
+    @property
+    def modes(self) -> tuple[str, ...]:
+        """選べるモード（既定が先頭）。モードを持たないモデル（v1.0）は空。"""
+        return (self.default_mode, *self.mode_tags) if self.mode_tags else ()
 
     @property
     def frame_seconds(self) -> float:
@@ -101,12 +121,30 @@ class HaasConfig:
         data["durations"] = list(self.durations)
         if self.quantization is None:
             del data["quantization"]
+        if self.mobile_format is None:
+            del data["mobile_format"]
+        if self.beam_width == 1:
+            del data["beam_width"]
+        if not self.frame_ensemble:
+            del data["frame_ensemble"]
+        if self.mode_tags:
+            data["mode_tags"] = list(self.mode_tags)
+        else:
+            del data["mode_tags"], data["default_mode"]
         Path(path).write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     @classmethod
     def from_json(cls, path: Path) -> HaasConfig:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         data["durations"] = tuple(data["durations"])
+        data["mode_tags"] = tuple(data.get("mode_tags", ()))
+        if data.get("mobile_format") not in (None, "haas-rans-v1", "haas-rans-v2"):
+            raise ValueError("Unsupported mobile format")
+        width = data.get("beam_width", 1)
+        if not isinstance(data.get("frame_ensemble", False), bool):
+            raise ValueError("invalid frame_ensemble")
+        if type(width) is not int or not 1 <= width <= min(16, data.get("vocab_size", cls.vocab_size) + 1):
+            raise ValueError("invalid beam_width")
         if data.get("quantization") is not None:
             data["quantization"] = QuantizationConfig(**data["quantization"])
         return cls(**data)
@@ -127,4 +165,11 @@ class HaasConfig:
         if m is None:
             raise ValueError("model_config.yaml: list key 'durations' not found")
         values["durations"] = tuple(int(v) for v in re.findall(r"-[ ]*(\d+)", m.group(2)))
+        # v1.5だけが持つ節。行頭（最上位）のmode_tagsを読む
+        pattern = r"^mode_tags:[ ]*\n  default:[ ]*(\S+)[ ]*\n  tags:[ ]*\n((?:  -[ ]*\S+[ ]*\n?)+)"
+        m = re.search(pattern, text, re.MULTILINE)
+        if m is not None:
+            values["default_mode"] = m.group(1)
+            values["mode_tags"] = tuple(re.findall(r"-[ ]*(\S+)", m.group(2)))
+            values["source_repo"] = "third-intelligence/Haas-ja-v1.5"
         return cls(**values)

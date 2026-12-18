@@ -1,0 +1,17 @@
+{
+  "tag": "g178",
+  "weights_sha256": "66dc41578aebcb348d17e9a277c5b2e27a4796b985c6fc29575015df063cf462",
+  "weights_bytes": 123820032,
+  "model_bytes": 124112837,
+  "matrices": 285,
+  "quantized_values": 615059840,
+  "ternary_values": 579361342,
+  "ternary_percent": 94.19593091950208,
+  "mac_mlx": {
+    "mlx_after_load": 645606855,
+    "mlx_peak_load": 667434599,
+    "mlx_peak_single": 745434959,
+    "sample_id": "10020345318418093976",
+    "audio_seconds": 10.44
+  }
+}

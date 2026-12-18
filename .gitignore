@@ -6,3 +6,4 @@ dist/
 *.safetensors
 .pytest_cache/
 .ruff_cache/
+src/haas_ja_local/mobile_codec.dylib

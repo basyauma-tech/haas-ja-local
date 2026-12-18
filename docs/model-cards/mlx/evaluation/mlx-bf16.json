@@ -1,0 +1,132 @@
+{
+  "tag": "mlx-bf16",
+  "repo_id": "basyauma-tech/Haas-ja-v1.0-mlx",
+  "model_revision": "e59c1cc3b5e27c0b9c3633c3f97af551e0a5796f",
+  "model_bytes": 1232119758,
+  "files": {
+    "config.json": {
+      "bytes": 640,
+      "sha256": "907721ac7efa8454a35ae492314e6de5fa8e9722d42b783963ae293d8f41f11b"
+    },
+    "tokenizer.model": {
+      "bytes": 279711,
+      "sha256": "9bd7bcdff62e43200001cd4c258d22e475b7b3b1e0f64f8be8e6e046f402f38c"
+    },
+    "LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "NOTICE": {
+      "bytes": 753,
+      "sha256": "819fdc2a344ca16f714d1cdcec03a583e1e9c017ac7da710b505b4373b58393f"
+    },
+    "model.safetensors": {
+      "bytes": 1231827296,
+      "sha256": "96600ed4ca8a4d9d45e6ed6bfd276ab9109da3f1c9e20e2bb0870e6f894fe5e4"
+    }
+  },
+  "benchmark": "third-intelligence/asr-ja-bench",
+  "version": "v1.1",
+  "decoding": "greedy TDT, batch size 1",
+  "scorer": "jacer 1.2.0",
+  "subsets": {
+    "fleurs": {
+      "utterances": 650,
+      "audio_seconds": 8511.12,
+      "metrics": {
+        "cer_strict": {
+          "substitutions": 805,
+          "deletions": 241,
+          "insertions": 148,
+          "reference_chars": 32668,
+          "errors": 1194,
+          "percent": 3.654952859066977
+        },
+        "cer_flex": {
+          "substitutions": 667,
+          "deletions": 187,
+          "insertions": 120,
+          "reference_chars": 32668,
+          "errors": 974,
+          "percent": 2.9815109587363784
+        },
+        "cer_kana": {
+          "substitutions": 463,
+          "deletions": 410,
+          "insertions": 141,
+          "reference_chars": 43434,
+          "errors": 1014,
+          "percent": 2.3345765989777596
+        }
+      }
+    },
+    "jvnv": {
+      "utterances": 1375,
+      "audio_seconds": 11970.843625,
+      "metrics": {
+        "cer_strict": {
+          "substitutions": 1268,
+          "deletions": 575,
+          "insertions": 345,
+          "reference_chars": 48475,
+          "errors": 2188,
+          "percent": 4.513666838576587
+        },
+        "cer_flex": {
+          "substitutions": 742,
+          "deletions": 475,
+          "insertions": 266,
+          "reference_chars": 48475,
+          "errors": 1483,
+          "percent": 3.0593089221248064
+        },
+        "cer_kana": {
+          "substitutions": 604,
+          "deletions": 488,
+          "insertions": 248,
+          "reference_chars": 59594,
+          "errors": 1340,
+          "percent": 2.2485485115951267
+        }
+      }
+    }
+  },
+  "accuracy_environment": {
+    "machine": "arm64",
+    "chip": "Apple M5 Max",
+    "memory_bytes": 137438953472,
+    "os": "macOS 27.2",
+    "python": "3.12.15",
+    "haas_ja_local": "0.1.0",
+    "git_commit": "01746a02d63dd01a237dff7207ce78033ee379a2",
+    "git_dirty": false,
+    "versions": {
+      "mlx": "0.32.4",
+      "onnxruntime": "1.31.1",
+      "torch": "2.15.0",
+      "numpy": "2.5.4",
+      "jacer": "1.2.0"
+    },
+    "source_sha256": "c6ed38698300a371a86eadab4b56d5458f47623f7fc4a5f1e938b5adbe8458aa",
+    "backend": "mlx",
+    "variant": null,
+    "threads": null,
+    "compute_dtype": "encoder mlx.core.bfloat16, decoder/joint mlx.core.float32",
+    "mlx_enable_tf32": "0",
+    "mlx_device": "Device(gpu, 0)"
+  },
+  "speed_runs": [
+    {
+      "subset": "fleurs",
+      "n_utterances": 647,
+      "n_warmup_excluded": 3,
+      "audio_seconds": 8473.62,
+      "processing_seconds": 32.16448947197932,
+      "rtfx_total": 263.44643235770764,
+      "rtfx_median": 260.1188672427787,
+      "peak_rss_bytes": 1574502400,
+      "threads": null,
+      "code_revision": "138bab559fe883aa962b05cbc61855396bf97ae1"
+    }
+  ]
+}

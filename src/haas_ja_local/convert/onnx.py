@@ -54,6 +54,12 @@ SUMS_FILE = "SHA256SUMS"
 ROOT_FILES = ("config.json", "tokenizer.model", "preprocessor.npz")
 FP32_FILES = (ENCODER_FILE, ENCODER_DATA, DECODER_FILE)
 
+
+def mode_decoder_file(mode: str) -> str:
+    """既定以外のモード（v1.5のintendedなど）のデコーダのファイル名。モードのベクトルを埋め込みに足した版。"""
+    return f"decoder_joint_{mode}.onnx"
+
+
 NOTE = "Unofficial conversion. Not affiliated with Third Intelligence."
 
 
@@ -250,7 +256,7 @@ def export_onnx(nemo: Path, out_dir: Path) -> None:
     try:
         model = build_torch_model(ckpt, dtype=torch.float32)
     except RuntimeError as e:
-        raise ValueError(f"checkpoint does not match the Haas-ja-v1.0 layout: {e}") from e
+        raise ValueError(f"checkpoint does not match the Haas-ja layout: {e}") from e
     metadata = onnx_metadata(ckpt.config, ckpt.sha256)
 
     out_dir = Path(out_dir)
@@ -281,9 +287,23 @@ def export_onnx(nemo: Path, out_dir: Path) -> None:
         _set_metadata(decoder, metadata)
         onnx.save(decoder, fp32 / DECODER_FILE)
 
-        for name in (ENCODER_FILE, DECODER_FILE):
+        # モードごとのデコーダ。入出力は既定のデコーダと同じで、emb(y) + mのmを定数として持つ
+        mode_files = []
+        for mode in ckpt.config.mode_tags:
+            model.set_mode(mode)
+            name = mode_decoder_file(mode)
+            _export_decoder_joint(model, raw / name)
+            decoder = onnx.load(raw / name)
+            _set_metadata(decoder, {**metadata, "mode": mode})
+            onnx.save(decoder, fp32 / name)
+            mode_files.append(name)
+        if mode_files:
+            model.set_mode(ckpt.config.default_mode)
+
+        fp32_files = (*FP32_FILES, *mode_files)
+        for name in (ENCODER_FILE, DECODER_FILE, *mode_files):
             onnx.checker.check_model(str(fp32 / name))
-        write_sha256sums(fp32, FP32_FILES)
+        write_sha256sums(fp32, fp32_files)
 
         ckpt.config.to_json(stage / "config.json")
         (stage / "tokenizer.model").write_bytes(ckpt.tokenizer_model)
@@ -293,7 +313,7 @@ def export_onnx(nemo: Path, out_dir: Path) -> None:
             fb=model.fb_np.astype(np.float32),
         )
 
-        _install(fp32, out_dir / "fp32", (*FP32_FILES, SUMS_FILE))
+        _install(fp32, out_dir / "fp32", (*fp32_files, SUMS_FILE))
         _install(stage, out_dir, ROOT_FILES)
     # 前回のint8/は古いfp32から作ったものなので消す（loadが新しいfp32と食い違うint8を読まないように）。
     # 必要ならこの後にquantize_int8で作り直す
@@ -318,10 +338,12 @@ def quantize_int8(fp32_dir: Path, out_dir: Path, *, exclude_decoder: bool = Fals
         stage = Path(tmp)
         common = {"per_channel": True, "reduce_range": False, "weight_type": QuantType.QInt8}
         quantize_dynamic(fp32_dir / ENCODER_FILE, stage / ENCODER_FILE, use_external_data_format=True, **common)
-        if exclude_decoder:
-            shutil.copyfile(fp32_dir / DECODER_FILE, stage / DECODER_FILE)
-        else:
-            quantize_dynamic(fp32_dir / DECODER_FILE, stage / DECODER_FILE, use_external_data_format=False, **common)
+        decoders = [DECODER_FILE, *sorted(p.name for p in fp32_dir.glob(mode_decoder_file("*")))]
+        for name in decoders:
+            if exclude_decoder:
+                shutil.copyfile(fp32_dir / name, stage / name)
+            else:
+                quantize_dynamic(fp32_dir / name, stage / name, use_external_data_format=False, **common)
         names = sorted(p.name for p in stage.iterdir() if p.is_file())
         write_sha256sums(stage, names)
         _install(stage, out_dir, (*names, SUMS_FILE))

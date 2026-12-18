@@ -20,111 +20,110 @@ tags:
 
 # Haas-ja-v1.0-onnx
 
-[English version below](#english)
+[English](#english)
 
-**非公式の変換物です。** [third-intelligence/Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0)のONNX版です。Third Intelligence, Inc.とは提携・承認・後援の関係にありません。
+**ONNX Runtimeを使い、CPUで日本語音声をオフラインで文字に起こせます。** fp32版は **2,464.30 MB**、int8版は **620.58 MB**。asr-ja-bench v1.1のFLEURSで文字誤り率（CER）はそれぞれ **3.69%** と **4.05%** でした。
 
-fp32は元のbf16をfloat32化。int8はONNX Runtimeの動的量子化版です。Hugging Face上の分類はquantizedですが、量子化はint8のみ。**既定はfp32、int8は参考扱い**です。int8はFLEURSの精度基準を満たしませんでした。
-
-## 概要・環境
-
-- ONNX Runtime対応CPU向け。NeMo・CUDA・Triton不要。推論コード: [haas-ja-local](https://github.com/basyauma-tech/haas-ja-local)。
-- Python >=3.12,<3.13。実行時依存はonnxruntime・numpy・sentencepiece・soundfile・soxr。torch不要。
-- 計測はApple M5 Max（128GB）のCPUのみ。Superコア6・Performanceコア12、macOS 27.2（26B123）、Python 3.12.15、onnxruntime 1.31.1（`CPUExecutionProvider`、`ORT_ENABLE_ALL`）、numpy 2.5.4。
-- x86_64での速度・精度、Linux・Windowsは未計測。int8の精度は命令セットで変わる可能性あり。
+合同会社馬車馬テクノロジーズがThird Intelligenceの[Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0)を変換した非公式版です。fp32版は元のbf16重みをfloat32に変換しました。int8版はエンコーダーとデコーダーにONNX Runtimeの動的量子化を適用しました。
 
 ## 使い方
 
-`hf`は`huggingface_hub`に付属（必要なら`pip install huggingface_hub`）。
+Linux・macOSなどのONNX Runtime対応CPU環境で、Python 3.12とGitを用意します。`audio.wav` を手元の音声ファイルに置き換えてください。
 
-```sh
-pip install "haas-ja-local[onnx] @ git+https://github.com/basyauma-tech/haas-ja-local"
-hf download basyauma-tech/Haas-ja-v1.0-onnx --local-dir Haas-ja-v1.0-onnx
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install huggingface_hub "haas-ja-local[onnx] @ git+https://github.com/basyauma-tech/haas-ja-local.git"
+hf download basyauma-tech/Haas-ja-v1.0-onnx --exclude 'int8/*' --local-dir Haas-ja-v1.0-onnx-fp32
+haas-ja-local transcribe Haas-ja-v1.0-onnx-fp32 "audio.wav" --variant fp32
 ```
+
+上の例はfp32版だけを取得します。int8版を使う場合は、最後の2行を次に置き換えます。
+
+```bash
+hf download basyauma-tech/Haas-ja-v1.0-onnx --exclude 'fp32/*' --local-dir Haas-ja-v1.0-onnx-int8
+haas-ja-local transcribe Haas-ja-v1.0-onnx-int8 "audio.wav" --variant int8
+```
+
+トークンごとの時刻を出力するには、文字起こしコマンドの末尾に `--json --timestamps` を追加します。
+
+### Pythonから使う
 
 ```python
 from haas_ja_local import load_audio, load_model, transcribe
 
-backend, tokenizer = load_model("Haas-ja-v1.0-onnx")
-result = transcribe(backend, tokenizer, load_audio("audio.wav"))
-print(result.text)
-backend, tokenizer = load_model("Haas-ja-v1.0-onnx", variant="int8", threads=4)
+backend, tokenizer = load_model("Haas-ja-v1.0-onnx-fp32")
+print(transcribe(backend, tokenizer, load_audio("audio.wav")).text)
 ```
 
-```sh
-haas-ja-local transcribe Haas-ja-v1.0-onnx audio.wav --backend onnx --variant fp32 --threads 4
-haas-ja-local transcribe Haas-ja-v1.0-onnx audio.wav --backend onnx --variant int8 --threads 4
-```
+int8版を取得した場合は、`load_model` に `"Haas-ja-v1.0-onnx-int8"` を渡します。
 
-- `fp32/`があれば既定はfp32、それ以外はint8。
-- 入力はsoundfile対応形式（WAV・FLACなど）。複数チャンネルを平均してモノラル化し、soxrで16kHzへ変換。
-- 30秒超は逐次分割。各断片の先頭から30秒±2秒内で、最も静かな0.1秒窓の中心を切断点とし、認識結果を連結。
-- `--json --timestamps`で1ファイル1行のJSONとトークン開始・終了時刻を出力。sherpa-onnxでの動作は未確認。
+## モデルの比較
 
-## 精度
+評価タグを開くと、各形式のファイルサイズ、SHA-256、誤りの内訳、速度の測定結果をJSONで確認できます。CERは低いほど高精度です。
 
-[asr-ja-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-bench) v1.1、[jacer](https://github.com/third-intelligence/jacer) v1.2.0。単位は%。FLEURSは650発話（2.36時間）、JVNVは1,375発話（3.33時間）。
+| 形式 | 評価タグ（JSON） | 保存容量 | FLEURS CER | JVNV CER |
+| --- | --- | ---: | ---: | ---: |
+| [MLX bf16](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx) | [mlx-bf16](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx/blob/main/evaluation/mlx-bf16.json) | 1,232.12 MB | 3.6550% | 4.5137% |
+| [MLX 8bit](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx-8bit) | [mlx-8bit](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx-8bit/blob/main/evaluation/mlx-8bit.json) | 728.17 MB | 3.6825% | 4.4889% |
+| [ONNX fp32](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-onnx) | [onnx-fp32](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-onnx/blob/main/evaluation/onnx-fp32.json) | 2,464.30 MB | 3.6886% | 4.5199% |
+| [ONNX int8](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-onnx) | [onnx-int8](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-onnx/blob/main/evaluation/onnx-int8.json) | 620.58 MB | 4.0529% | 4.4332% |
 
-| 版 | サブセット | CER strict | CER flex | CER kana | 公表値strict | 差（ポイント） | 判定 |
-|---|---|---:|---:|---:|---:|---:|---|
-| fp32 | FLEURS | 3.69 | 3.02 | 2.38 | 3.65〜3.67 | +0.02 | 合格 |
-| fp32 | JVNV | 4.52 | 3.06 | 2.25 | 4.50〜4.53 | 0.00 | 合格 |
-| int8 | FLEURS | 4.05 | 3.35 | 2.50 | 3.65〜3.67 | +0.38 | 不合格 |
-| int8 | JVNV | 4.43 | 3.16 | 2.33 | 4.50〜4.53 | -0.07 | 合格 |
+![日本語音声認識4形式のFLEURS・JVNVの文字誤り率と保存容量](assets/comparison-ja.png)
 
-- 上記M5 MaxのCPU、バッチ1、8スレッド。発話ごとに認識し、サブセット全体でCERを計算（マイクロ平均）。句読点・空白を除外。全発話30秒以下で分割なし。
-- データは`rebuild.py`で再構築し、書き起こしのハッシュを照合済み。JVNVの16kHz化は想定のffmpeg 7.1ではなく9.0.2のため、公式音声と微差の可能性あり。
-- 公表値は公式のNeMo・bf16・H200での測定。モデルカードと公開記事の差を幅で表示。差は近い端との差、範囲内は0。合格基準は公表値との差0.3ポイント以内。flex・kanaの公表値は未照合で、差・合否は判定していない。
-- 精度調整なし。int8でデコーダをfp32にしてもFLEURSのCER strictは4.09%で改善せず。配布int8はデコーダも量子化。
-- 未測定: JSUT・TEDxJP-10K・SpeechBSD（全サブセットの重み付きCERなし）。
+1 MBは100万バイトです。容量には各形式のモデルファイル、設定、辞書、ライセンスと帰属表示を含みます。ONNXは共通の前処理ファイルと選んだ形式のチェックサムも含みます。
 
-詳細・再現手順: [ONNXの検証記録](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-11-08-mac-onnx.md)、[PyTorch参照実装の検証](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-11-08-mac-numerics.md)。
+容量をさらに抑えた [Haas-ja-v1.0-lite](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-lite) も公開しています。Liteの評価にはGoogle FLEURSの配布WAVとビーム幅6を使用しており、この表とは音声形式と復号条件が異なります。
 
-## 実装の確認
+## 認識精度
 
-fp32とPyTorch参照実装（float32）はFLEURS全650発話で本文が一致。6発話の数値比較では最大誤差がlog-mel 9.54e-07、エンコーダ出力（相対）3.82e-06、結合ネットワーク出力（相対）1.11e-06で、トークン列はすべて一致しました。
+[asr-ja-bench v1.1](https://huggingface.co/datasets/third-intelligence/asr-ja-bench)のFLEURS（日本語650発話）とJVNV（1,375発話）を使いました。各発話をバッチ1で貪欲復号し、jacer 1.2.0で採点しました。strict CERは正規化後の置換・削除・挿入の総数を参照文字数の合計で割った値です。
 
-PyTorch参照実装自体も第三者のfloat32 ONNXと6発話で比較済み。最大誤差はlog-mel 9.54e-07、エンコーダ（相対）4.36e-06、結合ネットワーク（相対）1.16e-06で、トークン列はすべて一致しました。
+| 形式 | データ | 誤り数 / 参照文字数 | strict | flex | kana |
+| --- | --- | ---: | ---: | ---: | ---: |
+| ONNX fp32 | FLEURS | 1,205 / 32,668 | 3.69% | 3.02% | 2.38% |
+| ONNX fp32 | JVNV | 2,191 / 48,475 | 4.52% | 3.06% | 2.25% |
+| ONNX int8 | FLEURS | 1,324 / 32,668 | 4.05% | 3.35% | 2.50% |
+| ONNX int8 | JVNV | 2,149 / 48,475 | 4.43% | 3.16% | 2.33% |
+
+flexは表記の違いを一部許容し、kanaは読み仮名で比較します。JVNVはFFmpeg 9.0.2で16 kHzに変換したため、ベンチマーク指定の7.1による変換と波形にわずかな差が生じる可能性があります。
+
+精度はCPUの8スレッドで測定しました。fp32の認識結果はFLEURS全650件でPyTorchのfloat32参照実装と一致しました。int8はFLEURSで元モデルの公表範囲（3.65〜3.67%）を約0.38ポイント上回り、許容幅の0.3ポイントを超えました。
 
 ## 速度とメモリ
 
-上記M5 MaxのCPU、バッチ1で逐次認識。FLEURSの先頭3発話をウォームアップとして除いた647発話、2.35時間。モデル・音声読み込みを除く認識時間で集計。GB＝10^9バイト。
+Apple M5 Max（128 GB）、macOS 27.2、Python 3.12.15での測定です。FLEURSの先頭3件でウォームアップし、残り647件の音声8,473.62秒を順に処理しました。合計RTFxは音声の総秒数を認識処理の総秒数で割った値です。モデルと音声の読み込み時間は含みません。
 
-| 版 | スレッド数 | RTFx中央値 | RTFx合計 | ピークRSS |
-|---|---:|---:|---:|---:|
-| fp32 | 4 | 72.4 | 72.7 | 3.24GB |
-| fp32 | 12 | 66.7 | 66.4 | 3.24GB |
-| int8 | 4 | 70.0 | 69.8 | 1.41GB |
-| int8 | 12 | 84.3 | 84.3 | 1.40GB |
+| 形式 | 実行条件 | 合計RTFx | RTFx中央値 | ピークRSS |
+| --- | --- | ---: | ---: | ---: |
+| ONNX fp32 | 4スレッド | 72.7 | 72.4 | 3.24 GB |
+| ONNX fp32 | 12スレッド | 66.4 | 66.7 | 3.24 GB |
+| ONNX int8 | 4スレッド | 69.8 | 70.0 | 1.41 GB |
+| ONNX int8 | 12スレッド | 84.3 | 84.3 | 1.40 GB |
 
-- RTFx合計は合計音声÷合計処理時間。ピークRSSは`getrusage`の`ru_maxrss`。
-- 12スレッドは全コアではなく、Super・Performanceコアにまたがる。fp32は4スレッドのほうが速く、再実行でも同じ傾向。原因は未調査。
-- CLIのfp32で33.8分（2,026.5秒）を68分割: 起動・モデル読み込み込み23.30秒（RTFx 87.0）、最大RSS 3.52GB。スレッド数は既定（ONNX Runtimeの自動設定）。
-- 公表RTFxはH200・バッチ512のため比較不可。4・12以外のスレッド数での速度は未計測。
+ONNX Runtime 1.31.1のCPU実行です。fp32とint8で速度が出るスレッド数が異なり、int8の結果はCPUの命令セットによって変わる場合があります。
 
-## ファイル一覧
+[測定条件と再現手順](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-11-08-mac-onnx.md) · [数値検証](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-11-08-mac-numerics.md) · [推論コード](https://github.com/basyauma-tech/haas-ja-local)
 
-合計サイズ: fp32約2.46GB、int8約0.62GB、リポジトリ全体約3.1GB。
+## 配布ファイル
 
-サイズはバイト。SHA-256は各版の`SHA256SUMS`から転記。「—」は同ファイルに記載なし。
+ファイルごとのバイト数とSHA-256は、比較表の評価タグから確認できます。JSONには評価時の設定と集計値を収録し、音声や書き起こしは含めていません。
 
-| ファイル | サイズ | SHA-256 |
-|---|---:|---|
+| ファイル | バイト数 | SHA-256 |
+| --- | ---: | --- |
+| `config.json` | 640 | `907721ac7efa8454a35ae492314e6de5fa8e9722d42b783963ae293d8f41f11b` |
+| `tokenizer.model` | 279,711 | `9bd7bcdff62e43200001cd4c258d22e475b7b3b1e0f64f8be8e6e046f402f38c` |
+| `LICENSE` | 11,358 | `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30` |
+| `NOTICE` | 753 | `819fdc2a344ca16f714d1cdcec03a583e1e9c017ac7da710b505b4373b58393f` |
+| `preprocessor.npz` | 133,686 | `5bfc888f7d8abf1c3df123b47f179b71b69deedd790c1b69349d9bd680c616de` |
 | `fp32/encoder.onnx` | 740,878 | `a93c1ac09be3a82cfd7d357affe4c84c2f4746a9f831f1ad04374fb744107adb` |
 | `fp32/encoder.onnx.data` | 2,435,420,160 | `88689ebfe6a760d373598298b56716ca74ffee7f21e23d6a47a28a2557ad20f1` |
 | `fp32/decoder_joint.onnx` | 27,712,720 | `9e1e99ec8d4a0ea43b19f8572b3fd02beae2dfb7f671e2ff975dd0d7428d626a` |
+| `fp32/SHA256SUMS` | 248 | `cd5abcda0f5bac9913973836288c9ec546175e850fb3641594f3aa33e62902f3` |
 | `int8/encoder.onnx` | 3,198,708 | `f36c5a24e5a43c58321244b9b396f15f00277a48e93574a2bb79308c17cd3234` |
 | `int8/encoder.onnx.data` | 609,822,464 | `03db20b51fd813f6b694309520621f66ea331dc7769f7679d936237a0abdb27a` |
 | `int8/decoder_joint.onnx` | 7,137,058 | `ba4726a5a72f2673407435750f893d40c8cda04a34ac0a4a71c389802cf62c73` |
-| `fp32/SHA256SUMS` | 248 | — |
-| `int8/SHA256SUMS` | 248 | — |
-| `config.json` | 640 | — |
-| `tokenizer.model` | 279,711 | — |
-| `preprocessor.npz` | 133,686 | — |
-| `LICENSE` | 11,358 | — |
-| `NOTICE` | 741 | — |
-
-共通ファイルはモデル設定、SentencePieceトークナイザ、前処理の窓・メルフィルタバンク。両版のチェックサムは検証済み。
+| `int8/SHA256SUMS` | 248 | `d3a6cab686d4c13f7bb3e7090a1425ead0a8f8158744308c5fe3ceeba5df03b6` |
 
 ### 入出力仕様
 
@@ -141,128 +140,128 @@ opset 17。Bはバッチ、Tは入力フレーム数、T'はエンコード後�
 
 ## 制限事項
 
-- 元モデル同様、フィラーが抜けやすく、漢字・かな・数字の表記指定は不可。無音・雑音で短語を出す可能性あり。
-- 30秒超の分割でCERが悪化。FLEURS 150発話を連結した33.8分音声のfp32のCER strictは、発話別4.10%、分割後6.39%。分割後のstrict/flex/kanaは6.39/5.70/4.62%でPyTorchと一致し、本文も同一。ONNXの数値誤差による悪化ではない。
-- 同一話者が話し続ける実際の長時間録音は未測定。
-- バッチ1のみ。ストリーミング・話者ラベル・公式Haas-ASRのカスタム語彙は未対応。
-- 時刻は80ms刻みのトークン単位。単語単位ではない。
+音声は16 kHzのモノラルに変換します。30秒を超える録音は静かな位置で分割するため、文の途中で切れると精度が下がることがあります。発話の重なりや雑音、固有名詞に注意してください。フィラーが省略されたり、無音でも短い語が出力されたりすることがあります。
+
+FLEURSの150発話を使ったONNX fp32の比較では、発話ごとのstrict CERが4.10%、33.8分に連結して自動分割した場合は6.39%でした。
+
+この実装はファイルを1件ずつ処理します。時刻はトークン単位で、80ミリ秒刻みです。話者の識別、ストリーミング認識、カスタム語彙には対応していません。
 
 ## ライセンスと帰属
 
-- 重み・推論コード: Apache-2.0。元重みは[third-intelligence/Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0)（Copyright Third Intelligence, Inc.）。帰属は`NOTICE`。「Haas」は変換元を示す名称。
-- 参考実装: [NVIDIA NeMo](https://github.com/NVIDIA/NeMo)、[third-intelligence/Haas-ASR](https://github.com/third-intelligence/Haas-ASR)（公式推論パッケージ）、[matsuurajun/haas-mlx](https://github.com/matsuurajun/haas-mlx)、[Sanami/haas-ja-onnx](https://huggingface.co/Sanami/haas-ja-onnx)はApache-2.0。[flash-linear-attention](https://github.com/fla-org/flash-linear-attention)はMIT。
-- 他者の変換物は再配布しません。SanamiのONNXは数値比較のみ。
-- 評価データ: FLEURSはCC BY 4.0、JVNVはCC BY-SA 4.0。同梱・再配布しません。
+元モデルの著作権はThird Intelligence, Inc.に帰属します。本モデルは同社の提携・承認・後援を受けていない非公式の派生版です。
+
+重みと推論コードは[Apache License 2.0](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-onnx/blob/main/LICENSE)で提供します。帰属表示は[NOTICE](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-onnx/blob/main/NOTICE)をご覧ください。
+
+参考にした実装は[NVIDIA NeMo](https://github.com/NVIDIA/NeMo), [Haas-ASR](https://github.com/third-intelligence/Haas-ASR), [haas-mlx](https://github.com/matsuurajun/haas-mlx), [Sanami/haas-ja-onnx](https://huggingface.co/Sanami/haas-ja-onnx)（Apache-2.0）と[flash-linear-attention](https://github.com/fla-org/flash-linear-attention)（MIT）です。Sanami版は数値の比較にのみ使用しています。評価音声のライセンスはFLEURSがCC BY 4.0、JVNVがCC BY-SA 4.0です。
 
 ---
 
-# English
+## English
 
-**This is an unofficial conversion** of [third-intelligence/Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) to ONNX. It is not affiliated with, endorsed by, or sponsored by Third Intelligence, Inc.
+**Transcribe Japanese speech offline on a CPU with ONNX Runtime.** The fp32 model takes **2,464.30 MB** and the int8 model takes **620.58 MB**. On the FLEURS subset of asr-ja-bench v1.1, their character error rates (CER) were **3.69%** and **4.05%**, respectively.
 
-fp32 casts the original bf16 to float32; int8 uses ONNX Runtime dynamic quantization. Hugging Face classifies this as quantized, but only int8 is quantized. **fp32 is the default; int8 is for reference.** int8 failed the FLEURS accuracy threshold.
+Basyauma Technologies LLC produced this unofficial conversion of [Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) by Third Intelligence. The fp32 export casts the original bf16 weights to float32. The int8 export uses ONNX Runtime dynamic quantization in both the encoder and decoder.
 
-## Overview and requirements
+### Quick start
 
-- CPU inference with ONNX Runtime; no NeMo, CUDA or Triton. Inference code: [haas-ja-local](https://github.com/basyauma-tech/haas-ja-local).
-- Python >=3.12,<3.13; runtime dependencies: onnxruntime, numpy, sentencepiece, soundfile, soxr. No torch needed.
-- Measured only on the CPU of an Apple M5 Max (128 GB): 6 Super and 12 Performance cores, macOS 27.2 (26B123), Python 3.12.15, onnxruntime 1.31.1 (`CPUExecutionProvider`, `ORT_ENABLE_ALL`), numpy 2.5.4.
-- Speed and accuracy on x86_64, Linux and Windows are unmeasured. int8 accuracy may depend on the instruction set.
+Use Python 3.12 and Git on a Linux or macOS CPU environment that supports ONNX Runtime. Replace `audio.wav` with the path to your recording.
 
-## Usage
-
-`hf` comes with `huggingface_hub` (`pip install huggingface_hub` if needed).
-
-```sh
-pip install "haas-ja-local[onnx] @ git+https://github.com/basyauma-tech/haas-ja-local"
-hf download basyauma-tech/Haas-ja-v1.0-onnx --local-dir Haas-ja-v1.0-onnx
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install huggingface_hub "haas-ja-local[onnx] @ git+https://github.com/basyauma-tech/haas-ja-local.git"
+hf download basyauma-tech/Haas-ja-v1.0-onnx --exclude 'int8/*' --local-dir Haas-ja-v1.0-onnx-fp32
+haas-ja-local transcribe Haas-ja-v1.0-onnx-fp32 "audio.wav" --variant fp32
 ```
+
+The example downloads only fp32. To use int8, replace the last two commands with the following.
+
+```bash
+hf download basyauma-tech/Haas-ja-v1.0-onnx --exclude 'fp32/*' --local-dir Haas-ja-v1.0-onnx-int8
+haas-ja-local transcribe Haas-ja-v1.0-onnx-int8 "audio.wav" --variant int8
+```
+
+Append `--json --timestamps` to the transcription command for token timestamps.
+
+#### Python API
 
 ```python
 from haas_ja_local import load_audio, load_model, transcribe
 
-backend, tokenizer = load_model("Haas-ja-v1.0-onnx")
-result = transcribe(backend, tokenizer, load_audio("audio.wav"))
-print(result.text)
-backend, tokenizer = load_model("Haas-ja-v1.0-onnx", variant="int8", threads=4)
+backend, tokenizer = load_model("Haas-ja-v1.0-onnx-fp32")
+print(transcribe(backend, tokenizer, load_audio("audio.wav")).text)
 ```
 
-```sh
-haas-ja-local transcribe Haas-ja-v1.0-onnx audio.wav --backend onnx --variant fp32 --threads 4
-haas-ja-local transcribe Haas-ja-v1.0-onnx audio.wav --backend onnx --variant int8 --threads 4
-```
+For the int8 download, pass `"Haas-ja-v1.0-onnx-int8"` to `load_model`.
 
-- Defaults to fp32 when `fp32/` exists, otherwise int8.
-- Input: soundfile formats (WAV, FLAC, etc.). Channels are averaged to mono; soxr resamples to 16 kHz.
-- Audio above 30 seconds is split sequentially at the centre of the quietest 0.1-second window within 30 ± 2 seconds of each piece's start. Results are joined.
-- `--json --timestamps` emits one JSON line per file with token start/end times. Execution with sherpa-onnx is unverified.
+### Compare formats
 
-## Accuracy
+Each evaluation tag links to a JSON file with file sizes, SHA-256 checksums, error counts and timing results. Lower CER is better.
 
-[asr-ja-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-bench) v1.1, [jacer](https://github.com/third-intelligence/jacer) v1.2.0; values in %. FLEURS: 650 utterances (2.36 hours); JVNV: 1,375 utterances (3.33 hours).
+| Format | Evaluation tag (JSON) | Size on disk | FLEURS CER | JVNV CER |
+| --- | --- | ---: | ---: | ---: |
+| [MLX bf16](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx) | [mlx-bf16](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx/blob/main/evaluation/mlx-bf16.json) | 1,232.12 MB | 3.6550% | 4.5137% |
+| [MLX 8bit](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx-8bit) | [mlx-8bit](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-mlx-8bit/blob/main/evaluation/mlx-8bit.json) | 728.17 MB | 3.6825% | 4.4889% |
+| [ONNX fp32](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-onnx) | [onnx-fp32](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-onnx/blob/main/evaluation/onnx-fp32.json) | 2,464.30 MB | 3.6886% | 4.5199% |
+| [ONNX int8](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-onnx) | [onnx-int8](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-onnx/blob/main/evaluation/onnx-int8.json) | 620.58 MB | 4.0529% | 4.4332% |
 
-| Variant | Subset | CER strict | CER flex | CER kana | Published strict | Difference (points) | Result |
-|---|---|---:|---:|---:|---:|---:|---|
-| fp32 | FLEURS | 3.69 | 3.02 | 2.38 | 3.65–3.67 | +0.02 | Pass |
-| fp32 | JVNV | 4.52 | 3.06 | 2.25 | 4.50–4.53 | 0.00 | Pass |
-| int8 | FLEURS | 4.05 | 3.35 | 2.50 | 3.65–3.67 | +0.38 | Fail |
-| int8 | JVNV | 4.43 | 3.16 | 2.33 | 4.50–4.53 | -0.07 | Pass |
+![FLEURS and JVNV character error rates and storage for four Japanese ASR formats](assets/comparison-en.png)
 
-- M5 Max CPU setup above, batch 1, 8 threads. Utterances transcribed individually; CER computed across each subset (micro-average), ignoring punctuation/spaces. All utterances ≤30 seconds; no splitting.
-- Data rebuilt with `rebuild.py`; transcript hashes verified. JVNV resampling to 16 kHz used ffmpeg 9.0.2 instead of the expected 7.1, so audio may differ slightly.
-- Published values use official NeMo, bf16 and H200. Model-card/blog differences form the range. Differences use the nearer endpoint, or 0 within the range. Acceptance threshold: within 0.3 points of published values. Published flex/kana values were not compared; no differences or pass/fail results are assigned to them.
-- No accuracy tuning. Keeping the int8 decoder in fp32 gave FLEURS CER strict 4.09%, with no improvement. The distributed int8 variant also quantizes the decoder.
-- Unmeasured: JSUT, TEDxJP-10K and SpeechBSD (no weighted CER across all subsets).
+Sizes use decimal MB and include the selected weights, configuration, tokenizer, license and attribution. ONNX sizes also include shared preprocessing data and the selected variant’s checksum file.
 
-Details/reproduction (Japanese): [ONNX verification](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-11-08-mac-onnx.md), [PyTorch reference verification](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-11-08-mac-numerics.md).
+[Haas-ja-v1.0-lite](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-lite) offers smaller downloads. Its benchmark uses the original Google FLEURS WAV files and a beam width of six. The audio format and decoding settings differ from this comparison.
 
-## Implementation verification
+### Recognition accuracy
 
-fp32 and the PyTorch reference (float32) produced identical text for all 650 FLEURS utterances. On 6 utterances, maximum errors were 9.54e-07 for log-mel, 3.82e-06 for encoder output (relative), and 1.11e-06 for joint output (relative); all token sequences matched.
+We used the Japanese FLEURS (650 utterances) and JVNV (1,375 utterances) subsets of [asr-ja-bench v1.1](https://huggingface.co/datasets/third-intelligence/asr-ja-bench). We decoded one utterance at a time with greedy TDT decoding and scored the results with jacer 1.2.0. Strict CER divides total substitutions, deletions and insertions by the total reference character count after normalization.
 
-The PyTorch reference itself was also compared against third-party float32 ONNX on 6 utterances: maximum errors were 9.54e-07 for log-mel, 4.36e-06 for encoder output (relative), and 1.16e-06 for joint output (relative); all token sequences matched.
+| Format | Subset | Errors / characters | Strict | Flex | Kana |
+| --- | --- | ---: | ---: | ---: | ---: |
+| ONNX fp32 | FLEURS | 1,205 / 32,668 | 3.69% | 3.02% | 2.38% |
+| ONNX fp32 | JVNV | 2,191 / 48,475 | 4.52% | 3.06% | 2.25% |
+| ONNX int8 | FLEURS | 1,324 / 32,668 | 4.05% | 3.35% | 2.50% |
+| ONNX int8 | JVNV | 2,149 / 48,475 | 4.43% | 3.16% | 2.33% |
 
-## Speed and memory
+Flex allows some spelling variations. Kana compares phonetic readings. We resampled JVNV to 16 kHz with FFmpeg 9.0.2, which may yield small waveform differences from the benchmark’s specified FFmpeg 7.1.
 
-M5 Max CPU setup above, batch 1, sequential recognition. 647 FLEURS utterances, 2.35 hours, excluding the first 3 warm-ups. Recognition timing excludes model/audio loading. GB = 10^9 bytes.
+Accuracy was measured with eight CPU threads. The fp32 transcripts matched the PyTorch float32 reference on all 650 FLEURS utterances. On FLEURS, int8 exceeded the upper end of the published range (3.65–3.67%) by 0.38 percentage points, beyond our 0.3-point tolerance.
 
-| Variant | Threads | Median RTFx | Aggregate RTFx | Peak RSS |
-|---|---:|---:|---:|---:|
-| fp32 | 4 | 72.4 | 72.7 | 3.24 GB |
-| fp32 | 12 | 66.7 | 66.4 | 3.24 GB |
-| int8 | 4 | 70.0 | 69.8 | 1.41 GB |
-| int8 | 12 | 84.3 | 84.3 | 1.40 GB |
+### Speed and memory
 
-- Aggregate RTFx = total audio / total processing time. Peak RSS uses `getrusage`'s `ru_maxrss`.
-- 12 threads span Super and Performance cores, not all cores. fp32 was faster with 4 threads, including on rerun; the cause is uninvestigated.
-- CLI fp32, 33.8 minutes (2,026.5 seconds), 68 pieces: 23.30 seconds including startup/model loading (RTFx 87.0), maximum RSS 3.52 GB; default thread count (ONNX Runtime automatic configuration).
-- Published RTFx uses H200, batch 512; not comparable. Speed with thread counts other than 4 and 12 is unmeasured.
+We measured single-utterance inference on an Apple M5 Max with 128 GB of memory, macOS 27.2 and Python 3.12.15. After three warm-ups, we timed the remaining 647 FLEURS utterances (8,473.62 seconds). Aggregate RTFx divides audio duration by recognition time, excluding model and file loading.
 
-## Files
+| Format | Execution | Aggregate RTFx | Median RTFx | Peak RSS |
+| --- | --- | ---: | ---: | ---: |
+| ONNX fp32 | 4 threads | 72.7 | 72.4 | 3.24 GB |
+| ONNX fp32 | 12 threads | 66.4 | 66.7 | 3.24 GB |
+| ONNX int8 | 4 threads | 69.8 | 70.0 | 1.41 GB |
+| ONNX int8 | 12 threads | 84.3 | 84.3 | 1.40 GB |
 
-Total size: fp32 approximately 2.46 GB, int8 approximately 0.62 GB, entire repository approximately 3.1 GB.
+We used the CPU provider in ONNX Runtime 1.31.1. The faster thread count differed by variant. The CPU instruction set can also affect int8 results.
 
-Sizes in bytes. SHA-256 values are copied from each variant's `SHA256SUMS`; “—” means not listed there.
+[Benchmark and reproduction notes (Japanese)](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-11-08-mac-onnx.md) · [Numerical checks (Japanese)](https://github.com/basyauma-tech/haas-ja-local/blob/main/docs/verification/2026-11-08-mac-numerics.md) · [Inference code](https://github.com/basyauma-tech/haas-ja-local)
 
-| File | Size | SHA-256 |
-|---|---:|---|
+### Files
+
+The evaluation tags above link to per-file byte counts and SHA-256 checksums, benchmark settings and aggregate results. Audio and transcripts are excluded.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `config.json` | 640 | `907721ac7efa8454a35ae492314e6de5fa8e9722d42b783963ae293d8f41f11b` |
+| `tokenizer.model` | 279,711 | `9bd7bcdff62e43200001cd4c258d22e475b7b3b1e0f64f8be8e6e046f402f38c` |
+| `LICENSE` | 11,358 | `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30` |
+| `NOTICE` | 753 | `819fdc2a344ca16f714d1cdcec03a583e1e9c017ac7da710b505b4373b58393f` |
+| `preprocessor.npz` | 133,686 | `5bfc888f7d8abf1c3df123b47f179b71b69deedd790c1b69349d9bd680c616de` |
 | `fp32/encoder.onnx` | 740,878 | `a93c1ac09be3a82cfd7d357affe4c84c2f4746a9f831f1ad04374fb744107adb` |
 | `fp32/encoder.onnx.data` | 2,435,420,160 | `88689ebfe6a760d373598298b56716ca74ffee7f21e23d6a47a28a2557ad20f1` |
 | `fp32/decoder_joint.onnx` | 27,712,720 | `9e1e99ec8d4a0ea43b19f8572b3fd02beae2dfb7f671e2ff975dd0d7428d626a` |
+| `fp32/SHA256SUMS` | 248 | `cd5abcda0f5bac9913973836288c9ec546175e850fb3641594f3aa33e62902f3` |
 | `int8/encoder.onnx` | 3,198,708 | `f36c5a24e5a43c58321244b9b396f15f00277a48e93574a2bb79308c17cd3234` |
 | `int8/encoder.onnx.data` | 609,822,464 | `03db20b51fd813f6b694309520621f66ea331dc7769f7679d936237a0abdb27a` |
 | `int8/decoder_joint.onnx` | 7,137,058 | `ba4726a5a72f2673407435750f893d40c8cda04a34ac0a4a71c389802cf62c73` |
-| `fp32/SHA256SUMS` | 248 | — |
-| `int8/SHA256SUMS` | 248 | — |
-| `config.json` | 640 | — |
-| `tokenizer.model` | 279,711 | — |
-| `preprocessor.npz` | 133,686 | — |
-| `LICENSE` | 11,358 | — |
-| `NOTICE` | 741 | — |
+| `int8/SHA256SUMS` | 248 | `d3a6cab686d4c13f7bb3e7090a1425ead0a8f8158744308c5fe3ceeba5df03b6` |
 
-Shared files provide model configuration, the SentencePiece tokenizer and preprocessing window/mel filterbank. Both checksum manifests have been verified.
-
-### Input/output specification
+#### Input/output specification
 
 Opset 17. B is batch size, T is input frames, and T' is encoded frames.
 
@@ -275,17 +274,18 @@ Opset 17. B is batch size, T is input frames, and T' is encoded frames.
 
 `input_states_1` holds the KDA recurrent state, 5×64×64. `input_states_2` holds q/k/v short conv buffers, 3×320×4, at the beginning; the remainder is 0.
 
-## Limitations
+### Limitations
 
-- As with the original model, fillers may be omitted; kanji/kana/numeral style cannot be selected. Silence/noise may produce short words.
-- Splitting above 30 seconds raises CER. For 150 FLEURS utterances joined into 33.8 minutes, fp32 CER strict was 4.10% individually and 6.39% after splitting. Split strict/flex/kana scores were 6.39/5.70/4.62%, matching PyTorch; text was also identical. The degradation is not due to ONNX numerical error.
-- Real long recordings of one continuous speaker are unmeasured.
-- Batch 1 only. No streaming, speaker labels or official Haas-ASR custom vocabulary.
-- Token timestamps use 80 ms steps; they are not word timestamps.
+Audio is converted to 16 kHz mono. Recordings longer than 30 seconds are split near quiet points. A cut in the middle of speech can reduce accuracy. Check overlapping speech, noise and proper names carefully. The model can omit fillers or output short words during silence.
 
-## License and attribution
+For 150 FLEURS utterances, ONNX fp32 scored 4.10% strict CER when processed individually and 6.39% after joining the audio into a 33.8-minute recording and splitting it automatically.
 
-- Weights/code: Apache-2.0. Source weights: [third-intelligence/Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0), Copyright Third Intelligence, Inc. Attribution: `NOTICE`. “Haas” identifies the source.
-- References: [NVIDIA NeMo](https://github.com/NVIDIA/NeMo), [third-intelligence/Haas-ASR](https://github.com/third-intelligence/Haas-ASR) (official inference package), [matsuurajun/haas-mlx](https://github.com/matsuurajun/haas-mlx), [Sanami/haas-ja-onnx](https://huggingface.co/Sanami/haas-ja-onnx): Apache-2.0. [flash-linear-attention](https://github.com/fla-org/flash-linear-attention): MIT.
-- No third-party conversions are redistributed. Sanami's ONNX is used only for numerical comparison.
-- Evaluation data: FLEURS is CC BY 4.0; JVNV is CC BY-SA 4.0. Neither is included or redistributed.
+This implementation processes one file at a time. Timestamps refer to tokens at 80 ms intervals. Speaker identification, streaming recognition and custom vocabulary are unsupported.
+
+### License and attribution
+
+Third Intelligence, Inc. holds the copyright to the source model. This unofficial derivative is independent of Third Intelligence, Inc., which does not endorse or sponsor it.
+
+The weights and inference code are available under [Apache License 2.0](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-onnx/blob/main/LICENSE). See [NOTICE](https://huggingface.co/basyauma-tech/Haas-ja-v1.0-onnx/blob/main/NOTICE) for attribution.
+
+We consulted [NVIDIA NeMo](https://github.com/NVIDIA/NeMo), [Haas-ASR](https://github.com/third-intelligence/Haas-ASR), [haas-mlx](https://github.com/matsuurajun/haas-mlx), [Sanami/haas-ja-onnx](https://huggingface.co/Sanami/haas-ja-onnx) (Apache-2.0) and [flash-linear-attention](https://github.com/fla-org/flash-linear-attention) (MIT). We used the Sanami export for numerical comparison only. FLEURS is licensed under CC BY 4.0 and JVNV under CC BY-SA 4.0.

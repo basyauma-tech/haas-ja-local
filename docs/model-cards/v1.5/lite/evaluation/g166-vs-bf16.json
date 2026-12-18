@@ -1,0 +1,43 @@
+{
+  "baseline": "bf16-test",
+  "references": "google/fleurs ja_jp test.tsv column 4",
+  "mobile": "g166-test",
+  "n": 650,
+  "counts": [
+    {
+      "substitutions": 711,
+      "deletions": 207,
+      "insertions": 138,
+      "reference_chars": 32670
+    },
+    {
+      "substitutions": 809,
+      "deletions": 219,
+      "insertions": 166,
+      "reference_chars": 32670
+    }
+  ],
+  "cer_strict_percent": [
+    3.2323232323232323,
+    3.654729109274564
+  ],
+  "difference_points": 0.4224058769513317,
+  "paired_ci95_points": [
+    0.22703530247634462,
+    0.6280503811386653
+  ],
+  "scoring": {
+    "metrics_version": "v1.2",
+    "jacer": "1.2.0",
+    "dependencies": {
+      "unidic-lite": "1.0.8",
+      "fugashi": "1.5.2",
+      "pyopenjtalk-plus": "0.4.1.post8",
+      "neologdn": "0.5.6",
+      "sudachipy": "0.6.11",
+      "sudachidict-core": "20260428"
+    },
+    "pinned": true,
+    "user_dict": null
+  }
+}

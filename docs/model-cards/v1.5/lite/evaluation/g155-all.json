@@ -1,0 +1,134 @@
+{
+  "dataset": "google/fleurs ja_jp, TSV column 4",
+  "model": {
+    "backend": "mlx",
+    "beam_width": 6,
+    "frame_ensemble": false,
+    "compute_dtype": "encoder mlx.core.bfloat16, decoder/joint mlx.core.float32",
+    "source_sha256": "1c1f202b7d832883c6e12e4866ef90cf3d4c1e30a46ce4f0a4616b5b7c81289d",
+    "weights_sha256": "1167b7581a42de2c0277f167eeab4522ecf72c47d99c7681c1ae2e9b27664fc9",
+    "weights_bytes": 134284514
+  },
+  "weights_hashed_at_aggregation": [],
+  "splits": {
+    "train": {
+      "n": 2292,
+      "empty_hypotheses": 0,
+      "audio_seconds": 26707.98,
+      "cer_percent": {
+        "cer_strict": 2.73972602739726,
+        "cer_flex": 2.2184664650418076,
+        "cer_kana": 1.694245062361354
+      },
+      "strict_ci95_percent": [
+        2.5445500682948405,
+        2.942615675453056
+      ],
+      "strict": {
+        "substitutions": 2037,
+        "deletions": 593,
+        "insertions": 450,
+        "reference_chars": 112420,
+        "errors": 3080
+      }
+    },
+    "dev": {
+      "n": 266,
+      "empty_hypotheses": 0,
+      "audio_seconds": 3389.52,
+      "cer_percent": {
+        "cer_strict": 2.62788521522146,
+        "cer_flex": 2.269182782283219,
+        "cer_kana": 1.4720370906983482
+      },
+      "strict_ci95_percent": [
+        2.1206494227239965,
+        3.163877489643826
+      ],
+      "strict": {
+        "substitutions": 239,
+        "deletions": 59,
+        "insertions": 39,
+        "reference_chars": 12824,
+        "errors": 337
+      }
+    },
+    "test": {
+      "n": 650,
+      "empty_hypotheses": 0,
+      "audio_seconds": 8511.12,
+      "cer_percent": {
+        "cer_strict": 3.608815426997245,
+        "cer_flex": 2.978267523722069,
+        "cer_kana": 2.3597937194953493
+      },
+      "strict_ci95_percent": [
+        3.2121271837979366,
+        4.032978005978096
+      ],
+      "strict": {
+        "substitutions": 791,
+        "deletions": 228,
+        "insertions": 160,
+        "reference_chars": 32670,
+        "errors": 1179
+      }
+    }
+  },
+  "dev_and_test": {
+    "n": 916,
+    "empty_hypotheses": 0,
+    "audio_seconds": 11900.64,
+    "cer_percent": {
+      "cer_strict": 3.332307557040489,
+      "cer_flex": 2.7783883589044707,
+      "cer_kana": 2.107396483827915
+    },
+    "strict_ci95_percent": [
+      3.0075936476815364,
+      3.659698096184259
+    ],
+    "strict": {
+      "substitutions": 1030,
+      "deletions": 287,
+      "insertions": 199,
+      "reference_chars": 45494,
+      "errors": 1516
+    }
+  },
+  "all_including_training_audio": {
+    "n": 3208,
+    "empty_hypotheses": 0,
+    "audio_seconds": 38608.62,
+    "cer_percent": {
+      "cer_strict": 2.9104449257190623,
+      "cer_flex": 2.379776333953924,
+      "cer_kana": 1.8137035378414688
+    },
+    "strict_ci95_percent": [
+      2.740222253844774,
+      3.087187666515396
+    ],
+    "strict": {
+      "substitutions": 3067,
+      "deletions": 880,
+      "insertions": 649,
+      "reference_chars": 157914,
+      "errors": 4596
+    }
+  },
+  "scoring": {
+    "metrics_version": "v1.2",
+    "jacer": "1.2.0",
+    "dependencies": {
+      "unidic-lite": "1.0.8",
+      "fugashi": "1.5.2",
+      "pyopenjtalk-plus": "0.4.1.post8",
+      "neologdn": "0.5.6",
+      "sudachipy": "0.6.11",
+      "sudachidict-core": "20260428"
+    },
+    "pinned": true,
+    "user_dict": null
+  }
+}

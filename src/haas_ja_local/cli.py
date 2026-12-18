@@ -16,7 +16,7 @@ PROG = "haas-ja-local"
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog=PROG, description="NeMo-free local inference for Haas-ja-v1.0")
+    parser = argparse.ArgumentParser(prog=PROG, description="NeMo-free local inference for Haas-ja-v1.0 and v1.5")
     commands = parser.add_subparsers(dest="command", required=True)
 
     p = commands.add_parser("transcribe", help="transcribe audio files")
@@ -25,13 +25,15 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--backend", choices=["mlx", "onnx", "torch"], help="override backend detection")
     p.add_argument("--timestamps", action="store_true", help="include per-token times in --json output")
     p.add_argument("--json", action="store_true", help="print one JSON object per file")
+    p.add_argument("--beam-width", type=int, choices=range(1, 17), help="MLX token beam width (1 = greedy)")
+    p.add_argument("--mode", help="output style of Haas-ja-v1.5: verbatim (default) or intended")
     p.add_argument("--threads", type=int, help="CPU threads for the onnx backend (ignored by other backends)")
     p.add_argument(
         "--variant", choices=["fp32", "int8"], help="ONNX model variant (onnx backend only; default fp32 when present)"
     )
 
     p = commands.add_parser("convert-mlx", help="convert the original .nemo checkpoint to an MLX model directory")
-    p.add_argument("--nemo", type=Path, required=True, help="path to Haas-ja-v1.0.nemo")
+    p.add_argument("--nemo", type=Path, required=True, help="path to the .nemo file (Haas-ja-v1.0 or v1.5)")
     p.add_argument("--out", type=Path, required=True, help="output directory")
     p.add_argument(
         "--quantize",
@@ -47,7 +49,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
 
     p = commands.add_parser("convert-onnx", help="convert the original .nemo checkpoint to an ONNX model directory")
-    p.add_argument("--nemo", type=Path, required=True, help="path to Haas-ja-v1.0.nemo")
+    p.add_argument("--nemo", type=Path, required=True, help="path to the .nemo file (Haas-ja-v1.0 or v1.5)")
     p.add_argument("--out", type=Path, required=True, help="output directory (fp32/ and optionally int8/)")
     p.add_argument("--int8", action="store_true", help="also write int8/ (ONNX Runtime dynamic quantization)")
     p.add_argument("--exclude-decoder", action="store_true", help="with --int8: keep decoder_joint.onnx in fp32")
@@ -66,6 +68,17 @@ def _run_transcribe(args: argparse.Namespace) -> int:
         return 1
 
     config = backend.config
+    if args.beam_width is not None:
+        if not hasattr(backend, "beam_width") or args.beam_width > config.vocab_size + 1:
+            print(f"{PROG}: beam width requires MLX and cannot exceed vocabulary size", file=sys.stderr)
+            return 1
+        backend.beam_width = args.beam_width
+    if args.mode is not None:
+        try:
+            backend.set_mode(args.mode)
+        except (FileNotFoundError, ValueError) as e:
+            print(f"{PROG}: error: {e}", file=sys.stderr)
+            return 1
     for path in args.audio:
         result = transcribe(backend, tokenizer, load_audio(path, sample_rate=config.sample_rate))
         if args.json:
