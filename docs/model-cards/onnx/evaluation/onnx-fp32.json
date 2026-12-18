@@ -1,0 +1,159 @@
+{
+  "tag": "onnx-fp32",
+  "repo_id": "basyauma-tech/Haas-ja-v1.0-onnx",
+  "model_revision": "73eda93e49262e7b66127db36d54767a0e4ef089",
+  "model_bytes": 2464300154,
+  "files": {
+    "config.json": {
+      "bytes": 640,
+      "sha256": "907721ac7efa8454a35ae492314e6de5fa8e9722d42b783963ae293d8f41f11b"
+    },
+    "tokenizer.model": {
+      "bytes": 279711,
+      "sha256": "9bd7bcdff62e43200001cd4c258d22e475b7b3b1e0f64f8be8e6e046f402f38c"
+    },
+    "LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "NOTICE": {
+      "bytes": 753,
+      "sha256": "819fdc2a344ca16f714d1cdcec03a583e1e9c017ac7da710b505b4373b58393f"
+    },
+    "preprocessor.npz": {
+      "bytes": 133686,
+      "sha256": "5bfc888f7d8abf1c3df123b47f179b71b69deedd790c1b69349d9bd680c616de"
+    },
+    "fp32/encoder.onnx": {
+      "bytes": 740878,
+      "sha256": "a93c1ac09be3a82cfd7d357affe4c84c2f4746a9f831f1ad04374fb744107adb"
+    },
+    "fp32/encoder.onnx.data": {
+      "bytes": 2435420160,
+      "sha256": "88689ebfe6a760d373598298b56716ca74ffee7f21e23d6a47a28a2557ad20f1"
+    },
+    "fp32/decoder_joint.onnx": {
+      "bytes": 27712720,
+      "sha256": "9e1e99ec8d4a0ea43b19f8572b3fd02beae2dfb7f671e2ff975dd0d7428d626a"
+    },
+    "fp32/SHA256SUMS": {
+      "bytes": 248,
+      "sha256": "cd5abcda0f5bac9913973836288c9ec546175e850fb3641594f3aa33e62902f3"
+    }
+  },
+  "benchmark": "third-intelligence/asr-ja-bench",
+  "version": "v1.1",
+  "decoding": "greedy TDT, batch size 1",
+  "scorer": "jacer 1.2.0",
+  "subsets": {
+    "fleurs": {
+      "utterances": 650,
+      "audio_seconds": 8511.12,
+      "metrics": {
+        "cer_strict": {
+          "substitutions": 816,
+          "deletions": 242,
+          "insertions": 147,
+          "reference_chars": 32668,
+          "errors": 1205,
+          "percent": 3.6886249540835068
+        },
+        "cer_flex": {
+          "substitutions": 679,
+          "deletions": 188,
+          "insertions": 119,
+          "reference_chars": 32668,
+          "errors": 986,
+          "percent": 3.0182441532998654
+        },
+        "cer_kana": {
+          "substitutions": 472,
+          "deletions": 423,
+          "insertions": 140,
+          "reference_chars": 43434,
+          "errors": 1035,
+          "percent": 2.382925818483216
+        }
+      }
+    },
+    "jvnv": {
+      "utterances": 1375,
+      "audio_seconds": 11970.843625,
+      "metrics": {
+        "cer_strict": {
+          "substitutions": 1267,
+          "deletions": 579,
+          "insertions": 345,
+          "reference_chars": 48475,
+          "errors": 2191,
+          "percent": 4.51985559566787
+        },
+        "cer_flex": {
+          "substitutions": 737,
+          "deletions": 480,
+          "insertions": 266,
+          "reference_chars": 48475,
+          "errors": 1483,
+          "percent": 3.0593089221248064
+        },
+        "cer_kana": {
+          "substitutions": 603,
+          "deletions": 491,
+          "insertions": 249,
+          "reference_chars": 59594,
+          "errors": 1343,
+          "percent": 2.2535825754270564
+        }
+      }
+    }
+  },
+  "accuracy_environment": {
+    "machine": "arm64",
+    "chip": "Apple M5 Max",
+    "memory_bytes": 137438953472,
+    "os": "macOS 27.2",
+    "python": "3.12.15",
+    "haas_ja_local": "0.1.0",
+    "git_commit": "3d1050bfa1645d1cbf5b6756153abf31a04106b8",
+    "git_dirty": false,
+    "versions": {
+      "mlx": "0.32.4",
+      "onnxruntime": "1.31.1",
+      "torch": "2.15.0",
+      "numpy": "2.5.4",
+      "jacer": "1.2.0",
+      "psutil": "7.2.2"
+    },
+    "source_sha256": "c6ed38698300a371a86eadab4b56d5458f47623f7fc4a5f1e938b5adbe8458aa",
+    "backend": "onnx",
+    "variant": "fp32",
+    "threads": 8,
+    "compute_dtype": "fp32"
+  },
+  "speed_runs": [
+    {
+      "subset": "fleurs",
+      "n_utterances": 647,
+      "n_warmup_excluded": 3,
+      "audio_seconds": 8473.62,
+      "processing_seconds": 116.62298988304974,
+      "rtfx_total": 72.6582298095547,
+      "rtfx_median": 72.36919545369838,
+      "peak_rss_bytes": 3241394176,
+      "threads": 4,
+      "code_revision": "3d1050bfa1645d1cbf5b6756153abf31a04106b8"
+    },
+    {
+      "subset": "fleurs",
+      "n_utterances": 647,
+      "n_warmup_excluded": 3,
+      "audio_seconds": 8473.62,
+      "processing_seconds": 127.63936226013175,
+      "rtfx_total": 66.38720101664705,
+      "rtfx_median": 66.66533486769876,
+      "peak_rss_bytes": 3238543360,
+      "threads": 12,
+      "code_revision": "3d1050bfa1645d1cbf5b6756153abf31a04106b8"
+    }
+  ]
+}
