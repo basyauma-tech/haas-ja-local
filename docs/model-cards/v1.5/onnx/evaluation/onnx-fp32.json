@@ -1,0 +1,233 @@
+{
+  "tag": "onnx-fp32",
+  "repo_id": "basyauma-tech/Haas-ja-v1.5-onnx",
+  "model_revision": "68f748ac1a8ec103d5af8e32efd98ce6c6c8716d",
+  "model_bytes": 2492015724,
+  "files": {
+    "config.json": {
+      "bytes": 707,
+      "sha256": "d678c663057d908eb58ee4633118b432cbbeef26f35baf78d76a3c6e479307c5"
+    },
+    "tokenizer.model": {
+      "bytes": 279608,
+      "sha256": "52c26a73ac9dcb40088efdbc1861739b7c2af2b2f20eb5ef365f6c8704c020bf"
+    },
+    "LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "NOTICE": {
+      "bytes": 753,
+      "sha256": "cafdef0733b9e151233634573a3c1f5dd5f1b6ee47a973c9fe1de83323043407"
+    },
+    "preprocessor.npz": {
+      "bytes": 133686,
+      "sha256": "5bfc888f7d8abf1c3df123b47f179b71b69deedd790c1b69349d9bd680c616de"
+    },
+    "fp32/encoder.onnx": {
+      "bytes": 740878,
+      "sha256": "a64e932b0578100ab5bfda5e8b8d562acdb3284355aeb102129f2fa1e3892db0"
+    },
+    "fp32/encoder.onnx.data": {
+      "bytes": 2435420160,
+      "sha256": "afe6b9204e1e75a9f20d9c0961534e90e285ba272df2fc238db085c5ebda50b6"
+    },
+    "fp32/decoder_joint.onnx": {
+      "bytes": 27712720,
+      "sha256": "7d8d4a4d729c5969d8245177083906df6bf7d3140976b6181bf2ddb43b486f07"
+    },
+    "fp32/decoder_joint_intended.onnx": {
+      "bytes": 27715512,
+      "sha256": "c9ec53f880ae310573b642cca161dd1d9593e4b92079142740af99527beffcff"
+    },
+    "fp32/SHA256SUMS": {
+      "bytes": 342,
+      "sha256": "8ea36b94eaa633694b14acf82232b6681182f304d117e083bde3bd06a5ef4395"
+    }
+  },
+  "benchmark": "third-intelligence/asr-ja-bench",
+  "version": "v1.1",
+  "decoding": "greedy TDT, batch size 1",
+  "scorer": "jacer 1.2.0",
+  "mode": "verbatim",
+  "subsets": {
+    "fleurs": {
+      "utterances": 650,
+      "audio_seconds": 8511.12,
+      "metrics": {
+        "cer_strict": {
+          "substitutions": 718,
+          "deletions": 223,
+          "insertions": 143,
+          "reference_chars": 32668,
+          "errors": 1084,
+          "percent": 3.3182319089016774
+        },
+        "cer_flex": {
+          "substitutions": 583,
+          "deletions": 167,
+          "insertions": 120,
+          "reference_chars": 32668,
+          "errors": 870,
+          "percent": 2.6631566058528224
+        },
+        "cer_kana": {
+          "substitutions": 429,
+          "deletions": 393,
+          "insertions": 153,
+          "reference_chars": 43434,
+          "errors": 975,
+          "percent": 2.2447851913247687
+        }
+      }
+    },
+    "jvnv": {
+      "utterances": 1375,
+      "audio_seconds": 11970.843625,
+      "metrics": {
+        "cer_strict": {
+          "substitutions": 1152,
+          "deletions": 565,
+          "insertions": 301,
+          "reference_chars": 48475,
+          "errors": 2018,
+          "percent": 4.162970603403816
+        },
+        "cer_flex": {
+          "substitutions": 707,
+          "deletions": 460,
+          "insertions": 265,
+          "reference_chars": 48475,
+          "errors": 1432,
+          "percent": 2.954100051572976
+        },
+        "cer_kana": {
+          "substitutions": 579,
+          "deletions": 466,
+          "insertions": 267,
+          "reference_chars": 59594,
+          "errors": 1312,
+          "percent": 2.2015639158304525
+        }
+      }
+    }
+  },
+  "accuracy_environment": {
+    "machine": "arm64",
+    "chip": "Apple M5 Max",
+    "memory_bytes": 137438953472,
+    "os": "macOS 27.2",
+    "python": "3.12.15",
+    "haas_ja_local": "0.1.0",
+    "git_commit": "4a3813206a7406ab7b84739a037aac2fc7fd4c63",
+    "git_dirty": false,
+    "versions": {
+      "mlx": "0.32.4",
+      "onnxruntime": "1.31.1",
+      "torch": "2.15.0",
+      "numpy": "2.5.4",
+      "jacer": "1.2.0",
+      "psutil": "7.2.2"
+    },
+    "source_sha256": "1c1f202b7d832883c6e12e4866ef90cf3d4c1e30a46ce4f0a4616b5b7c81289d",
+    "backend": "onnx",
+    "variant": "fp32",
+    "threads": 8,
+    "compute_dtype": "fp32",
+    "source_repo": "third-intelligence/Haas-ja-v1.5",
+    "mode": "verbatim"
+  },
+  "other_modes": {
+    "intended": {
+      "subsets": {
+        "fleurs": {
+          "utterances": 650,
+          "audio_seconds": 8511.12,
+          "metrics": {
+            "cer_strict": {
+              "substitutions": 721,
+              "deletions": 226,
+              "insertions": 125,
+              "reference_chars": 32668,
+              "errors": 1072,
+              "percent": 3.28149871433819
+            },
+            "cer_flex": {
+              "substitutions": 585,
+              "deletions": 170,
+              "insertions": 101,
+              "reference_chars": 32668,
+              "errors": 856,
+              "percent": 2.6203012121954203
+            },
+            "cer_kana": {
+              "substitutions": 430,
+              "deletions": 396,
+              "insertions": 138,
+              "reference_chars": 43434,
+              "errors": 964,
+              "percent": 2.219459409679053
+            }
+          }
+        },
+        "jvnv": {
+          "utterances": 1375,
+          "audio_seconds": 11970.843625,
+          "metrics": {
+            "cer_strict": {
+              "substitutions": 1128,
+              "deletions": 705,
+              "insertions": 281,
+              "reference_chars": 48475,
+              "errors": 2114,
+              "percent": 4.3610108303249095
+            },
+            "cer_flex": {
+              "substitutions": 687,
+              "deletions": 599,
+              "insertions": 247,
+              "reference_chars": 48475,
+              "errors": 1533,
+              "percent": 3.1624548736462095
+            },
+            "cer_kana": {
+              "substitutions": 555,
+              "deletions": 605,
+              "insertions": 248,
+              "reference_chars": 59594,
+              "errors": 1408,
+              "percent": 2.362653958452193
+            }
+          }
+        }
+      },
+      "git_commit": "4a3813206a7406ab7b84739a037aac2fc7fd4c63"
+    }
+  },
+  "speed_runs": [
+    {
+      "subset": "fleurs",
+      "n_utterances": 647,
+      "n_warmup_excluded": 3,
+      "audio_seconds": 8473.62,
+      "processing_seconds": 113.3577400730428,
+      "rtfx_total": 74.75113736865227,
+      "rtfx_median": 74.75468158114141,
+      "peak_rss_bytes": 3211558912,
+      "threads": 4,
+      "code_revision": "4a3813206a7406ab7b84739a037aac2fc7fd4c63"
+    },
+    {
+      "subset": "fleurs",
+      "n_utterances": 647,
+      "n_warmup_excluded": 3,
+      "audio_seconds": 8473.62,
+      "processing_seconds": 146.31245295597182,
+      "rtfx_total": 57.91455087250757,
+      "rtfx_median": 58.55380415506355,
+      "peak_rss_bytes": 3240099840,
+      "threads": 12,
+      "code_revision": "4a3813206a7406ab7b84739a037aac2fc7fd4c63"
+    }
+  ]
+}

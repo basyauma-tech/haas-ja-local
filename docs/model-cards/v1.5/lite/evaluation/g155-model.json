@@ -1,0 +1,17 @@
+{
+  "tag": "g155",
+  "weights_sha256": "1167b7581a42de2c0277f167eeab4522ecf72c47d99c7681c1ae2e9b27664fc9",
+  "weights_bytes": 134284514,
+  "model_bytes": 134577319,
+  "matrices": 285,
+  "quantized_values": 615059840,
+  "ternary_values": 566793977,
+  "ternary_percent": 92.15265574809762,
+  "mac_mlx": {
+    "mlx_after_load": 645624647,
+    "mlx_peak_load": 667451495,
+    "mlx_peak_single": 745469111,
+    "sample_id": "10020345318418093976",
+    "audio_seconds": 10.44
+  }
+}

@@ -46,6 +46,6 @@ for (const isCer of [true,false]) {
     svg += text(1053,cy+10,i?diff:(english?"Reference":"基準"),28,color,600,"middle");
   });
 }
-svg += text(46,1087,english?"Google FLEURS  /  650 Japanese test utterances  /  MLX bf16 baseline":"Google FLEURS 日本語テスト音声 650件  ／  元モデルは従来のMLX版",26,ink,600);
+svg += text(46,1087,english?"Google FLEURS  /  650 Japanese test utterances  /  MLX bf16 baseline":"Google FLEURS 日本語テスト音声 650件  ／  元モデルはMLX bf16版",26,ink,600);
 svg += text(46,1131,english?"jacer strict, beam width 6. Differences in percentage points (pt) use unrounded values.":"同じ条件で測定（jacer strict、ビーム幅6）。差は丸め前の値で計算。pt はポイント。",23,muted);
 console.log(svg+"</svg>");

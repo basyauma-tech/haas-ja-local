@@ -1,0 +1,17 @@
+{
+  "tag": "bf16",
+  "weights_sha256": "5cdf547df8425e503a07e1e2427078d4dd92a6b2c57b3632a256c65141c7fa77",
+  "weights_bytes": 1231828672,
+  "model_bytes": 1232121098,
+  "matrices": 0,
+  "quantized_values": 0,
+  "ternary_values": 0,
+  "ternary_percent": null,
+  "mac_mlx": {
+    "mlx_after_load": 1246694024,
+    "mlx_peak_load": 1261341640,
+    "mlx_peak_single": 1399879100,
+    "sample_id": "10020345318418093976",
+    "audio_seconds": 10.44
+  }
+}
