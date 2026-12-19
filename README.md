@@ -21,7 +21,7 @@ v1.5で対応しているのはオフライン認識と2つの出力スタイル
 
 lite版の実行・再変換・FLEURS評価は[lite版の手順](docs/mobile.md)と[v1.5の再現手順](docs/model-cards/v1.5/lite/docs/mobile.md)を参照してください。圧縮重みを読むには同梱のローダーが必要です。
 
-Python 3.12が必要です。
+Python 3.12以上が必要です（開発とCIは3.14）。
 
 ```sh
 # MLX版で認識する（macOS、Apple Silicon）
@@ -98,7 +98,7 @@ For v1.5, this package supports offline recognition and the two output styles. F
 
 ## Installation and usage
 
-Requires Python 3.12.
+Requires Python 3.12 or later (development and CI use 3.14).
 
 ```sh
 pip install "haas-ja-local[mlx] @ git+https://github.com/basyauma-tech/haas-ja-local"

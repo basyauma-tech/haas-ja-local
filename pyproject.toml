@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "NeMo-free local inference and conversion (MLX / ONNX) for the Japanese ASR models Haas-ja-v1.0 and v1.5"
 readme = "README.md"
 license = { text = "Apache-2.0" }
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.12"
 dependencies = [
     "numpy>=2.0",
     "sentencepiece>=0.2",
