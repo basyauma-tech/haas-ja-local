@@ -4,34 +4,38 @@ version = "0.1.0"
 description = "NeMo-free local inference and conversion (MLX / ONNX) for the Japanese ASR models Haas-ja-v1.0 and v1.5"
 readme = "README.md"
 license = { text = "Apache-2.0" }
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.12"
 dependencies = [
-    "numpy>=2.0",
-    "sentencepiece>=0.2",
-    "soundfile>=0.13",
-    "soxr>=0.5",
+    "numpy>=2.5",
+    "sentencepiece>=0.2.3",
+    "soundfile>=0.14",
+    "soxr>=1.2",
 ]
 
 [project.optional-dependencies]
-mlx = ["mlx>=0.30; sys_platform == 'darwin'"]
-onnx = ["onnxruntime>=1.20"]
-convert = ["torch>=2.6", "safetensors>=0.5", "onnx>=1.17", "onnxruntime>=1.20"]
+mlx = ["mlx>=0.32; sys_platform == 'darwin'"]
+onnx = ["onnxruntime>=1.32"]
+convert = ["torch>=2.15", "safetensors>=0.8", "onnx>=1.23", "onnxruntime>=1.32"]
 eval = [
     "jacer @ git+https://github.com/third-intelligence/jacer@v1.2.0",
-    "huggingface_hub>=0.30",
-    "pyarrow>=18",
-    "psutil>=6",
+    "huggingface_hub>=2.7",
+    "pyarrow>=26",
+    "psutil>=7",
 ]
 
 [project.scripts]
 haas-ja-local = "haas_ja_local.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.8", "psutil>=6"]  # psutil: WindowsのCIでbenchlib.peak_memoryを試す
+dev = ["pytest>=9.2", "ruff>=0.17", "psutil>=7"]  # psutil: WindowsのCIでbenchlib.peak_memoryを試す
 
 [build-system]
-requires = ["uv_build>=0.9.0,<0.10"]
+requires = ["uv_build>=0.13.0,<0.14"]
 build-backend = "uv_build"
+
+[tool.uv]
+# 公開から7日以上経った版だけを選ぶ。セキュリティ修正で急ぐときは exclude-newer-package で個別に外し、理由を書く。
+exclude-newer = "7 days"
 
 [tool.ruff]
 line-length = 120
