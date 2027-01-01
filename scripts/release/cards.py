@@ -89,7 +89,7 @@ class Release:
         return "\n".join(rows)
 
     def accuracy_table(self, tags: list[str], en: bool) -> str:
-        v, pv = f"v{self.version}", f"v{self.previous_version}"
+        pv = f"v{self.previous_version}"
         if en:
             head = f"| Format | Subset | Errors / characters | Strict | Flex | Kana | {pv} strict |"
         else:
@@ -103,7 +103,6 @@ class Release:
                     f"| {m['cer_strict']['percent']:.2f}% | {m['cer_flex']['percent']:.2f}% "
                     f"| {m['cer_kana']['percent']:.2f}% | {cer(self.prev[tag], s):.2f}% |"
                 )
-        del v
         return "\n".join(rows)
 
     def intended_table(self, tags: list[str], en: bool) -> str:
@@ -230,19 +229,27 @@ class Release:
         )
 
     def body(self, slug: str, en: bool) -> str:
+        """1つの言語の本文。節ごとの関数が日本語と英語を対で持つ。"""
+        sections = (
+            self._intro,
+            self._quick_start,
+            self._comparison,
+            self._accuracy,
+            self._speed,
+            self._files,
+            self._limitations,
+            self._license,
+        )
+        return "\n\n".join(block for section in sections for block in section(slug, en))
+
+    def _intro(self, slug: str, en: bool) -> list[str]:
+        """冒頭"""
         v, pv = self.version, self.previous_version
         tags = [t for t, s in TAGS.items() if s == slug]
         main = tags[0]
         e = self.eval[main]
-        env = self.environment(main)
-        versions = env["versions"]
-        h = "###" if en else "##"
-        hh = "####" if en else "###"
-        name = f"Haas-ja-v{v}-{slug}"
         prev_url = self.url(slug, pv)
         out: list[str] = []
-
-        # ---- 冒頭
         f15, f10 = cer(e, "fleurs"), cer(self.prev[main], "fleurs")
         if slug == "mlx":
             if en:
@@ -318,8 +325,15 @@ class Release:
                     f"合同会社馬車馬テクノロジーズがThird Intelligenceの[Haas-ja-v{v}]({self.source()})を変換した非公式版です。"
                     "fp32版は元のbf16重みをfloat32に変換しました。int8版はエンコーダーとデコーダーにONNX Runtimeの動的量子化を適用しました。"
                 )
+        return out
 
-        # ---- 使い方
+    def _quick_start(self, slug: str, en: bool) -> list[str]:
+        """使い方"""
+        v = self.version
+        h = "###" if en else "##"
+        hh = "####" if en else "###"
+        name = f"Haas-ja-v{v}-{slug}"
+        out: list[str] = []
         extra = "onnx" if slug == "onnx" else "mlx"
         local = f"{name}-fp32" if slug == "onnx" else name
         download = f"hf download {self.repo(slug)}" + (" --exclude 'int8/*'" if slug == "onnx" else "")
@@ -392,8 +406,13 @@ class Release:
                 if en
                 else f'int8版を取得した場合は、`load_model` に `"{name}-int8"` を渡します。'
             )
+        return out
 
-        # ---- 比較
+    def _comparison(self, slug: str, en: bool) -> list[str]:
+        """形式の比較"""
+        v = self.version
+        h = "###" if en else "##"
+        out: list[str] = []
         out.append(f"{h} Compare formats" if en else f"{h} モデルの比較")
         out.append(
             "Each evaluation tag links to a JSON file with file sizes, SHA-256 checksums, error counts and timing "
@@ -426,8 +445,18 @@ class Release:
                 f"容量をさらに抑えた [Haas-ja-v{v}-lite]({self.url('lite')}) も公開しています。"
                 "Liteの評価にはGoogle FLEURSの配布WAVとビーム幅6を使用しており、この表とは音声形式と復号条件が異なります。"
             )
+        return out
 
-        # ---- 精度
+    def _accuracy(self, slug: str, en: bool) -> list[str]:
+        """認識精度"""
+        pv = self.previous_version
+        tags = [t for t, s in TAGS.items() if s == slug]
+        main = tags[0]
+        e = self.eval[main]
+        env = self.environment(main)
+        versions = env["versions"]
+        h = "###" if en else "##"
+        out: list[str] = []
         out.append(f"{h} Recognition accuracy" if en else f"{h} 認識精度")
         bench = f"{HF}/datasets/third-intelligence/asr-ja-bench"
         jacer_v = versions["jacer"]
@@ -514,8 +543,17 @@ class Release:
             else "`intended` で同じ参照文と比べた結果は次のとおりです。"
         )
         out.append(self.intended_table(tags, en))
+        return out
 
-        # ---- 速度
+    def _speed(self, slug: str, en: bool) -> list[str]:
+        """速度とメモリ"""
+        tags = [t for t, s in TAGS.items() if s == slug]
+        main = tags[0]
+        e = self.eval[main]
+        env = self.environment(main)
+        versions = env["versions"]
+        h = "###" if en else "##"
+        out: list[str] = []
         out.append(f"{h} Speed and memory" if en else f"{h} 速度とメモリ")
         speed = e["speed_runs"][0]
         machine = f"{env['chip']}（{env['memory_bytes'] // 2**30} GB）、{env['os']}、Python {env['python']}"
@@ -549,8 +587,13 @@ class Release:
                 else f"MLX {versions['mlx']}で、キャッシュ上限を1 GiBにそろえた比較です。8bit版は必要なメモリが少なく、このMacではbf16版のほうが高速でした。"
             )
         out.append(self.links(en))
+        return out
 
-        # ---- ファイル
+    def _files(self, slug: str, en: bool) -> list[str]:
+        """配布ファイル"""
+        tags = [t for t, s in TAGS.items() if s == slug]
+        h = "###" if en else "##"
+        out: list[str] = []
         out.append(f"{h} Files" if en else f"{h} 配布ファイル")
         out.append(
             "The evaluation tags above link to per-file byte counts and SHA-256 checksums, benchmark settings and "
@@ -562,8 +605,14 @@ class Release:
         out.append(self.files_table(tags, en))
         if slug == "onnx":
             out.append(self.io_spec(en))
+        return out
 
-        # ---- 制限
+    def _limitations(self, slug: str, en: bool) -> list[str]:
+        """制限事項"""
+        v = self.version
+        h = "###" if en else "##"
+        name = f"Haas-ja-v{v}-{slug}"
+        out: list[str] = []
         out.append(f"{h} Limitations" if en else f"{h} 制限事項")
         out.append(
             "Audio is converted to 16 kHz mono. Recordings longer than 30 seconds are split near quiet points. A cut "
@@ -599,8 +648,12 @@ class Release:
             f"Haas-ja-v{v}の機能のうち、対応しているのはオフライン認識と2つの出力スタイルです。"
             "話者を指定するフォーカスモード、ストリーミング認識、カスタム語彙には対応していません。これらは元モデルの公式実装で使えます。"
         )
+        return out
 
-        # ---- ライセンス
+    def _license(self, slug: str, en: bool) -> list[str]:
+        """ライセンスと帰属"""
+        h = "###" if en else "##"
+        out: list[str] = []
         out.append(f"{h} License and attribution" if en else f"{h} ライセンスと帰属")
         lic, notice = f"{self.url(slug)}/blob/main/LICENSE", f"{self.url(slug)}/blob/main/NOTICE"
         refs = (
@@ -632,7 +685,7 @@ class Release:
                 f"参考にした実装は{refs}（Apache-2.0）と{fla}（MIT）です。"
                 "評価音声のライセンスはFLEURSがCC BY 4.0、JVNVがCC BY-SA 4.0です。"
             )
-        return "\n\n".join(out)
+        return out
 
 
 def main() -> None:

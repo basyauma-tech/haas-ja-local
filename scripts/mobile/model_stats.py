@@ -1,26 +1,27 @@
 """Size, checksum, share of ternary codes and MLX memory of one mobile model directory."""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 
 import mlx.core as mx
 import numpy as np
+from bundle import SIDE_FILES
 
 from haas_ja_local.audio import load_audio
+from haas_ja_local.hashing import file_sha256
 from haas_ja_local.mlx_model import HaasMLX
-from haas_ja_local.mobile import decode_matrix
+from haas_ja_local.mobile import compressed_keys, decode_matrix
 from haas_ja_local.pipeline import transcribe
 from haas_ja_local.tokenizer import Tokenizer
 
-FILES = ("config.json", "tokenizer.model", "model.safetensors", "LICENSE", "NOTICE")
+FILES = ("config.json", "model.safetensors", *SIDE_FILES)
 
 
 def stats(model_dir, tag, sample):
     weights_path = model_dir / "model.safetensors"
     weights = mx.load(str(weights_path))
-    keys = [name.removesuffix(".codes") for name in weights if name.endswith(".codes")]
+    keys = compressed_keys(weights)
     values = ternary = 0
     for key in keys:
         q = np.asarray(decode_matrix(weights, key))
@@ -34,8 +35,7 @@ def stats(model_dir, tag, sample):
     mx.reset_peak_memory()
     audio = load_audio(sample)
     transcribe(model, Tokenizer(model_dir / "tokenizer.model"), audio)
-    with weights_path.open("rb") as f:
-        digest = hashlib.file_digest(f, "sha256").hexdigest()
+    digest = file_sha256(weights_path)
     return {
         "tag": tag,
         "weights_sha256": digest,

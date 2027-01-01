@@ -1,5 +1,6 @@
 import itertools
 import sys
+import types
 
 import numpy as np
 import pytest
@@ -185,3 +186,47 @@ def test_importing_package_does_not_import_heavy_backends():
         "assert not heavy, heavy\n"
     )
     subprocess.run([sys.executable, "-c", code], check=True)
+
+
+def test_mode_is_refused_by_a_backend_without_modes(tiny):
+    backend, tokenizer = tiny
+    config = backend.config
+
+    class PlainBackend:
+        pass
+
+    plain = PlainBackend()
+    plain.config = config
+
+    with pytest.raises(ValueError, match=r"mode='intended', but this backend has no modes"):
+        transcribe(plain, tokenizer, np.zeros(16000, np.float32), mode="intended")
+
+
+def test_a_delegating_proxy_keeps_beam_search_and_modes(tiny, monkeypatch):
+    backend, tokenizer = tiny
+    calls = []
+
+    class Inner:
+        config = backend.config
+        window_np = backend.window_np
+        fb_np = backend.fb_np
+        beam_width = 6
+        mode = "verbatim"
+
+        def encode(self, mel, n_frames):
+            return n_frames
+
+        def set_mode(self, mode):
+            calls.append(("set_mode", mode))
+
+    class Proxy:
+        def __getattr__(self, name):
+            return getattr(Inner(), name)
+
+    fake = types.ModuleType("haas_ja_local.mobile_beam")
+    fake.beam_tdt = lambda backend, encoded, width: calls.append(("beam_tdt", width)) or []
+    monkeypatch.setitem(sys.modules, "haas_ja_local.mobile_beam", fake)
+
+    transcribe(Proxy(), tokenizer, np.ones(16000, np.float32), mode="intended")
+
+    assert calls == [("set_mode", "intended"), ("beam_tdt", 6)]

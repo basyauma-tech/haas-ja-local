@@ -164,9 +164,12 @@ def markdown_table(summaries: Iterable[dict[str, Any]]) -> str:
 
 
 def add_model_arguments(parser) -> None:
+    from haas_ja_local.config import ONNX_VARIANTS
+    from haas_ja_local.pipeline import BACKEND_NAMES
+
     parser.add_argument("--model", type=Path, required=True, help="model directory (mlx/onnx) or .nemo file (torch)")
-    parser.add_argument("--backend", choices=["mlx", "onnx", "torch"], required=True)
-    parser.add_argument("--variant", choices=["fp32", "int8"], help="ONNX variant (onnx backend only)")
+    parser.add_argument("--backend", choices=BACKEND_NAMES, required=True)
+    parser.add_argument("--variant", choices=ONNX_VARIANTS, help="ONNX variant (onnx backend only)")
     parser.add_argument("--threads", type=int, help="CPU threads (onnx backend only)")
 
 

@@ -37,6 +37,9 @@ def check_mode(config: HaasConfig, mode: str) -> None:
         raise ValueError(f"unknown mode {mode!r}; this model's modes are {list(config.modes)}")
 
 
+# ONNX版の重みの種類。モデルのディレクトリではこの名前のサブディレクトリに置く
+ONNX_VARIANTS = ("fp32", "int8")
+
 # MLX量子化版で使える値（mlx.core.quantizeのaffineモードのうち、このパッケージで扱うもの）
 QUANTIZATION_BITS = (4, 8)
 QUANTIZATION_GROUP_SIZES = (32, 64, 128)

@@ -40,6 +40,47 @@ class Backend(Protocol):
         ...
 
 
+# 一部のバックエンドだけが持つ機能。呼び出し側は下の関数で確かめる。
+# 属性を__getattr__で委譲する代理も使えるように、isinstanceではなくhasattr・getattrで見る
+class ModeBackend(Protocol):
+    """出力スタイルを切り替えられる。"""
+
+    mode: str
+
+    def set_mode(self, mode: str) -> None: ...
+
+
+class BeamBackend(Protocol):
+    """トークンのビーム探索ができる（mobile_beam.beam_tdtが使う）。"""
+
+    beam_width: int
+
+    def step_batch(self, encoded: Any, times: Any, tokens: Any, state: Any) -> tuple[Any, Any]:
+        """仮説ごとのフレーム番号timesと直前のトークンtokensをまとめて進める。
+
+        戻り値は(logits [仮説数, vocab_size + 1 + len(durations)], 次の状態)。状態の2軸目が仮説の並び。
+        """
+        ...
+
+
+def has_beam_search(backend: Backend) -> bool:
+    return hasattr(backend, "beam_width")
+
+
+def beam_width_of(backend: Backend) -> int:
+    """BeamBackendのビーム幅。持たないバックエンドは1（貪欲復号）。"""
+    return getattr(backend, "beam_width", 1)
+
+
+def switch_mode(backend: Backend, mode: str) -> None:
+    """ModeBackendの出力スタイルを切り替える。今と同じなら何もしない。"""
+    if mode == getattr(backend, "mode", None):
+        return
+    if not hasattr(backend, "set_mode"):
+        raise ValueError(f"mode={mode!r}, but this backend has no modes")
+    backend.set_mode(mode)
+
+
 def greedy_tdt(backend: Backend, encoded: Any) -> list[TimedToken]:
     """NeMoのTDT label-looping greedyと同じ規則でデコードする。"""
     cfg = backend.config

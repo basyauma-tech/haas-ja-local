@@ -6,11 +6,13 @@ import shutil
 import tarfile
 from pathlib import Path
 
+from fleurs_data import FILE_COLUMN, SIZES, TEXT_COLUMN, tsv_fields
+
 
 def prepare(source, out, split="test"):
-    fields = [line.split("\t") for line in (source / f"{split}.tsv").read_text(encoding="utf-8").splitlines()]
-    refs = {r[1]: r[3] for r in fields}
-    expected = {"test": 650, "dev": 266, "train": 2292}[split]
+    fields = tsv_fields((source / f"{split}.tsv").read_text(encoding="utf-8").splitlines())
+    refs = {r[FILE_COLUMN]: r[TEXT_COLUMN] for r in fields}
+    expected = SIZES[split]
     if len(refs) != expected or len(fields) != expected:
         raise ValueError(f"Expected all {expected} utterances")
     out.mkdir(parents=True, exist_ok=False)

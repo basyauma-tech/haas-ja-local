@@ -569,3 +569,11 @@ class HaasMLX(Backend):
         logits = self.module.joint(encoded[t][None].astype(mx.float32), g)[0]
         mx.eval(logits, rec, conv)
         return np.array(logits, dtype=np.float32), (rec, conv)
+
+    def step_batch(
+        self, encoded: mx.array, times: mx.array, tokens: mx.array, state: tuple[mx.array, mx.array]
+    ) -> tuple[mx.array, tuple[mx.array, mx.array]]:
+        """decode.BeamBackendの実装。評価は呼び出し側で行う。"""
+        rec, conv = state
+        g, rec, conv = self.module.decoder.prediction(tokens, rec, conv)
+        return self.module.joint(encoded[times].astype(mx.float32), g), (rec, conv)

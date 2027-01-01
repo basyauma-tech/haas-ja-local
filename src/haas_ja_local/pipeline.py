@@ -5,26 +5,20 @@ from __future__ import annotations
 import importlib
 import re
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol
 
 import numpy as np
 
-from haas_ja_local.decode import Backend, TimedToken, greedy_tdt
+from haas_ja_local.config import ONNX_VARIANTS
+from haas_ja_local.decode import Backend, TimedToken, beam_width_of, greedy_tdt, switch_mode
 from haas_ja_local.features import log_mel
 from haas_ja_local.longform import split_at_quiet_points
 from haas_ja_local.tokenizer import Tokenizer
 
 BackendName = Literal["mlx", "onnx", "torch"]
-
-# バックエンド名 → (実装モジュール, 必要な外部パッケージ, extra名)
-_BACKENDS: dict[str, tuple[str, str, str]] = {
-    "torch": ("haas_ja_local.torch_model", "torch", "convert"),
-    "mlx": ("haas_ja_local.mlx_model", "mlx", "mlx"),
-    "onnx": ("haas_ja_local.onnx_model", "onnxruntime", "onnx"),
-}
 
 
 @dataclass(frozen=True)
@@ -34,16 +28,57 @@ class Transcript:
     offsets: tuple[float, ...]  # tokensと同じ長さ。各トークンが属する断片の開始秒
 
 
+@dataclass(frozen=True)
+class _BackendSpec:
+    module: str  # 実装モジュール
+    dependency: str  # 必要な外部パッケージ
+    extra: str
+    detects: Callable[[Path], bool]  # 存在するパスがこのバックエンドのモデルか
+    load: Callable[[Any, Path, str | None, int | None], tuple[Backend, Tokenizer]]  # (実装, path, variant, threads)
+
+
+def _load_torch(impl: Any, path: Path, variant: str | None, threads: int | None):
+    return impl.load_torch_model(path)
+
+
+def _load_mlx(impl: Any, path: Path, variant: str | None, threads: int | None):
+    return impl.HaasMLX.load(path), Tokenizer(path / "tokenizer.model")
+
+
+def _load_onnx(impl: Any, path: Path, variant: str | None, threads: int | None):
+    return impl.HaasONNX.load(path, variant=variant, threads=threads), Tokenizer(path / "tokenizer.model")
+
+
+# バックエンドを足すときはここと BackendName に1行ずつ足す。自動判定はこの並び順で最初に当たったもの
+_BACKENDS: dict[str, _BackendSpec] = {
+    "torch": _BackendSpec(
+        "haas_ja_local.torch_model",
+        "torch",
+        "convert",
+        lambda path: path.is_file() and path.suffix == ".nemo",
+        _load_torch,
+    ),
+    "mlx": _BackendSpec(
+        "haas_ja_local.mlx_model", "mlx", "mlx", lambda path: (path / "model.safetensors").is_file(), _load_mlx
+    ),
+    "onnx": _BackendSpec(
+        "haas_ja_local.onnx_model",
+        "onnxruntime",
+        "onnx",
+        lambda path: any((path / variant).is_dir() for variant in ONNX_VARIANTS),
+        _load_onnx,
+    ),
+}
+# --backend の選択肢（表示順）
+BACKEND_NAMES = tuple(sorted(_BACKENDS))
+
+
 def _detect_backend(path: Path) -> BackendName:
     if not path.exists():
         raise FileNotFoundError(f"model not found: {path}")
-    if path.is_file() and path.suffix == ".nemo":
-        return "torch"
-    if path.is_dir():
-        if (path / "model.safetensors").is_file():
-            return "mlx"
-        if (path / "fp32").is_dir() or (path / "int8").is_dir():
-            return "onnx"
+    for name, spec in _BACKENDS.items():
+        if spec.detects(path):
+            return name
     raise FileNotFoundError(
         f"not a model: {path} (expected a .nemo file, or a directory with model.safetensors, fp32/ or int8/)"
     )
@@ -51,7 +86,8 @@ def _detect_backend(path: Path) -> BackendName:
 
 def _import_backend(name: str):
     """バックエンドの実装モジュールを読む。外部パッケージが無ければ入れ方を示すImportErrorにする。"""
-    module, dependency, extra = _BACKENDS[name]
+    spec = _BACKENDS[name]
+    module, dependency, extra = spec.module, spec.dependency, spec.extra
     try:
         importlib.import_module(dependency)
     except ImportError as e:
@@ -89,12 +125,7 @@ def load_model(
     if variant is not None and backend != "onnx":
         raise ValueError(f"variant {variant!r} is only for the onnx backend (this model uses {backend})")
 
-    impl = _import_backend(backend)
-    if backend == "torch":
-        return impl.load_torch_model(path)
-    if backend == "mlx":
-        return impl.HaasMLX.load(path), Tokenizer(path / "tokenizer.model")
-    return impl.HaasONNX.load(path, variant=variant, threads=threads), Tokenizer(path / "tokenizer.model")
+    return _BACKENDS[backend].load(_import_backend(backend), path, variant, threads)
 
 
 def _decode_chunk(backend: Backend, audio: np.ndarray) -> list[TimedToken]:
@@ -107,7 +138,7 @@ def _decode_chunk(backend: Backend, audio: np.ndarray) -> list[TimedToken]:
     if n_frames == 0:
         return []
     encoded = backend.encode(mel, n_frames)
-    if getattr(backend, "beam_width", 1) > 1:
+    if beam_width_of(backend) > 1:
         from haas_ja_local.mobile_beam import beam_tdt
 
         return beam_tdt(backend, encoded, backend.beam_width)
@@ -130,10 +161,8 @@ def transcribe(
     mode: 出力スタイル（Haas-ja-v1.5の"verbatim"・"intended"）。指定するとバックエンドの設定を切り替え、
     以後の呼び出しにも残る。Noneなら今の設定のまま。モードを持たないモデルに指定するとValueError。
     """
-    if mode is not None and mode != getattr(backend, "mode", None):
-        if not hasattr(backend, "set_mode"):
-            raise ValueError(f"mode={mode!r}, but this backend has no modes")
-        backend.set_mode(mode)
+    if mode is not None:
+        switch_mode(backend, mode)
     sample_rate = backend.config.sample_rate
     if len(audio) <= longform_threshold_seconds * sample_rate:
         spans = [(0, len(audio))]

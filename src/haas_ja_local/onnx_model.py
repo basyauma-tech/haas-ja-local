@@ -15,12 +15,13 @@ try:
 except ImportError as e:  # pragma: no cover - onnxはextra
     raise ImportError("the onnx backend needs onnxruntime: pip install 'haas-ja-local[onnx]'") from e
 
-from haas_ja_local.config import HaasConfig, check_mode
+from haas_ja_local.config import ONNX_VARIANTS, HaasConfig, check_mode
 from haas_ja_local.decode import Backend
 
-VARIANTS = ("fp32", "int8")
 ENCODER_FILE = "encoder.onnx"
 DECODER_FILE = "decoder_joint.onnx"
+
+VARIANTS = ONNX_VARIANTS
 
 
 def _session(path: Path, threads: int | None) -> ort.InferenceSession:
@@ -80,8 +81,8 @@ class HaasONNX(Backend):
         model_dir = Path(model_dir)
         if variant is None:
             variant = "int8" if (model_dir / "int8").is_dir() and not (model_dir / "fp32").is_dir() else "fp32"
-        elif variant not in VARIANTS:
-            raise ValueError(f"unknown variant {variant!r}; choose from {list(VARIANTS)}")
+        elif variant not in ONNX_VARIANTS:
+            raise ValueError(f"unknown variant {variant!r}; choose from {list(ONNX_VARIANTS)}")
         sub = model_dir / variant
         for path in (sub / ENCODER_FILE, sub / DECODER_FILE, model_dir / "config.json", model_dir / "preprocessor.npz"):
             if not path.is_file():

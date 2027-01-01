@@ -137,3 +137,24 @@ def test_main_makes_stdout_utf8_only_on_windows(monkeypatch, platform, expected)
     with pytest.raises(SystemExit):
         main(["--help-does-not-exist"])
     assert fake.calls == expected
+
+
+def test_backend_names_and_detection_order(tmp_path):
+    from typing import get_args
+
+    from haas_ja_local import pipeline
+
+    assert pipeline.BACKEND_NAMES == ("mlx", "onnx", "torch")
+    assert set(get_args(pipeline.BackendName)) == set(pipeline.BACKEND_NAMES)
+    (tmp_path / "int8").mkdir()
+    assert pipeline._detect_backend(tmp_path) == "onnx"
+    (tmp_path / "model.safetensors").touch()
+    assert pipeline._detect_backend(tmp_path) == "mlx"
+    (tmp_path / "model.nemo").touch()
+    assert pipeline._detect_backend(tmp_path / "model.nemo") == "torch"
+
+
+def test_beam_width_is_refused_without_beam_search(tiny_nemo, wav, capsys):
+    assert main(["transcribe", str(tiny_nemo), str(wav), "--beam-width", "2"]) == 1
+
+    assert capsys.readouterr().err == "haas-ja-local: beam width requires MLX and cannot exceed vocabulary size\n"

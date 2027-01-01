@@ -1,7 +1,6 @@
 """Audit official FLEURS ja_jp coverage and score all splits using pooled character counts."""
 
 import argparse
-import hashlib
 import json
 import math
 from dataclasses import asdict
@@ -10,8 +9,9 @@ from pathlib import Path
 
 import jacer
 import numpy as np
+from fleurs_data import FILE_COLUMN, SAMPLES_COLUMN, SIZES, TEXT_COLUMN, tsv_fields
 
-SIZES = {"train": 2292, "dev": 266, "test": 650}
+from haas_ja_local.hashing import file_sha256
 
 
 @lru_cache(maxsize=4096)
@@ -54,10 +54,7 @@ def identity(summary):
     else:
         # For legacy summaries, fingerprint the original file before moving it.
         weights = Path(env["model"]) / "model.safetensors"
-        with weights.open("rb") as f:
-            info.update(
-                weights_sha256=hashlib.file_digest(f, "sha256").hexdigest(), weights_bytes=weights.stat().st_size
-            )
+        info.update(weights_sha256=file_sha256(weights), weights_bytes=weights.stat().st_size)
     return info
 
 
@@ -70,9 +67,9 @@ def evaluate(tsvs, results):
     for (split, n), tsv, root in zip(SIZES.items(), tsvs, results, strict=True):
         if tsv.name != split + ".tsv":
             raise ValueError(f"Expected {split}.tsv")
-        fields = [line.split("\t") for line in tsv.read_text(encoding="utf-8").rstrip("\n").split("\n")]
-        expected = {Path(r[1]).stem: r[3] for r in fields}
-        frames = {Path(r[1]).stem: int(r[5]) for r in fields}
+        fields = tsv_fields(tsv.read_text(encoding="utf-8").rstrip("\n").split("\n"))
+        expected = {Path(r[FILE_COLUMN]).stem: r[TEXT_COLUMN] for r in fields}
+        frames = {Path(r[FILE_COLUMN]).stem: int(r[SAMPLES_COLUMN]) for r in fields}
         with (root / "hyps.jsonl").open(encoding="utf-8") as f:
             rows = [json.loads(line) for line in f]
         actual = {r["id"]: r["reference"] for r in rows}

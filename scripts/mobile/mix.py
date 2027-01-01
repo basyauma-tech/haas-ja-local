@@ -2,10 +2,12 @@
 
 import argparse
 import json
-import shutil
 from pathlib import Path
 
 import mlx.core as mx
+from bundle import SIDE_FILES, bundle_bytes, copy_files
+
+from haas_ja_local.mobile import BINS, CODES, COL, MATRIX_SUFFIXES, ROW, compressed_keys
 
 
 def mix(base, small, profile, count, out):
@@ -16,24 +18,23 @@ def mix(base, small, profile, count, out):
         raise ValueError("Expected v2 models")
     weights, donors = (mx.load(str(p / "model.safetensors")) for p in (base, small))
     scores = json.loads(profile.read_text())["scores"]
-    expected = {k.removesuffix(".codes") for k in weights if k.startswith("encoder.layers.") and k.endswith(".codes")}
+    expected = {k for k in compressed_keys(weights) if k.startswith("encoder.layers.")}
     if expected != set(scores) or not 0 < count <= len(scores):
         raise ValueError("Invalid profile or matrix count")
-    ranked = sorted(scores, key=lambda k: scores[k][0] / weights[k + ".codes"].size)
+    ranked = sorted(scores, key=lambda k: scores[k][0] / weights[k + CODES].size)
     for key in ranked[:count]:
-        for suffix in (".row", ".col", ".codes", ".lengths", ".freq", ".bins"):
+        for suffix in MATRIX_SUFFIXES:
             name = key + suffix
-            if suffix == ".bins" and name not in donors:
+            if suffix == BINS and name not in donors:
                 weights.pop(name, None)
                 continue
-            if suffix in (".row", ".col") and weights[name].shape != donors[name].shape:
+            if suffix in (ROW, COL) and weights[name].shape != donors[name].shape:
                 raise ValueError(f"Mismatched shape for {name}")
             weights[name] = donors[name]
     out.mkdir(parents=True, exist_ok=False)
     mx.save_safetensors(str(out / "model.safetensors"), weights)
-    for name in ("config.json", "tokenizer.model", "LICENSE", "NOTICE"):
-        shutil.copyfile(base / name, out / name)
-    print(out, sum(p.stat().st_size for p in out.iterdir()))
+    copy_files(base, out, ("config.json", *SIDE_FILES))
+    print(out, bundle_bytes(out))
 
 
 if __name__ == "__main__":

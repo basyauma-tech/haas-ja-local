@@ -8,6 +8,7 @@ from pathlib import Path
 import mlx.core as mx
 import numpy as np
 from build_mobile import calibrate
+from bundle import MATRIX_COUNT
 
 from haas_ja_local.mlx_model import HaasMLX, rel_positional_encoding
 
@@ -46,7 +47,7 @@ def measure(source, probe, train):
         x = clean
         mx.eval(x)
         print(i, len(scores), flush=True)
-    if len(scores) != 264:
+    if len(scores) != MATRIX_COUNT:
         raise ValueError("Incomplete projection set")
     return scores
 

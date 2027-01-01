@@ -5,13 +5,13 @@ torchはconvert extraでのみ入るため、関数内でimportする。
 
 from __future__ import annotations
 
-import hashlib
 import tarfile
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from haas_ja_local.config import HaasConfig
+from haas_ja_local.hashing import file_sha256
 
 if TYPE_CHECKING:
     import torch
@@ -128,7 +128,7 @@ def read_nemo(path: Path) -> NemoCheckpoint:
     import torch
 
     path = Path(path)
-    sha256 = _file_sha256(path)
+    sha256 = file_sha256(path)
     with tarfile.open(path, "r:*") as tar:
         members = [m for m in tar.getmembers() if m.isfile()]
 
@@ -155,11 +155,3 @@ def _read_member(tar: tarfile.TarFile, info: tarfile.TarInfo) -> bytes:
     assert f is not None
     with f:
         return f.read()
-
-
-def _file_sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        while chunk := f.read(1 << 20):
-            h.update(chunk)
-    return h.hexdigest()

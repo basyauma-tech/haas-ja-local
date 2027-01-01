@@ -9,8 +9,15 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from haas_ja_local.audio import load_audio
-from haas_ja_local.config import QUANTIZATION_BITS, QUANTIZATION_GROUP_SIZES, HaasConfig, QuantizationConfig
-from haas_ja_local.pipeline import load_model, token_records, transcribe
+from haas_ja_local.config import (
+    ONNX_VARIANTS,
+    QUANTIZATION_BITS,
+    QUANTIZATION_GROUP_SIZES,
+    HaasConfig,
+    QuantizationConfig,
+)
+from haas_ja_local.decode import has_beam_search
+from haas_ja_local.pipeline import BACKEND_NAMES, load_model, token_records, transcribe
 
 PROG = "haas-ja-local"
 
@@ -22,14 +29,14 @@ def _build_parser() -> argparse.ArgumentParser:
     p = commands.add_parser("transcribe", help="transcribe audio files")
     p.add_argument("model", type=Path, help="converted model directory (MLX / ONNX) or the original .nemo file")
     p.add_argument("audio", type=Path, nargs="+", help="audio files (any format soundfile can read)")
-    p.add_argument("--backend", choices=["mlx", "onnx", "torch"], help="override backend detection")
+    p.add_argument("--backend", choices=BACKEND_NAMES, help="override backend detection")
     p.add_argument("--timestamps", action="store_true", help="include per-token times in --json output")
     p.add_argument("--json", action="store_true", help="print one JSON object per file")
     p.add_argument("--beam-width", type=int, choices=range(1, 17), help="MLX token beam width (1 = greedy)")
     p.add_argument("--mode", help="output style of Haas-ja-v1.5: verbatim (default) or intended")
     p.add_argument("--threads", type=int, help="CPU threads for the onnx backend (ignored by other backends)")
     p.add_argument(
-        "--variant", choices=["fp32", "int8"], help="ONNX model variant (onnx backend only; default fp32 when present)"
+        "--variant", choices=ONNX_VARIANTS, help="ONNX model variant (onnx backend only; default fp32 when present)"
     )
 
     p = commands.add_parser("convert-mlx", help="convert the original .nemo checkpoint to an MLX model directory")
@@ -69,7 +76,7 @@ def _run_transcribe(args: argparse.Namespace) -> int:
 
     config = backend.config
     if args.beam_width is not None:
-        if not hasattr(backend, "beam_width") or args.beam_width > config.vocab_size + 1:
+        if not has_beam_search(backend) or args.beam_width > config.vocab_size + 1:
             print(f"{PROG}: beam width requires MLX and cannot exceed vocabulary size", file=sys.stderr)
             return 1
         backend.beam_width = args.beam_width
