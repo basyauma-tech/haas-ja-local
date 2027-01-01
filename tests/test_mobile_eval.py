@@ -46,3 +46,17 @@ def test_aggregate_requires_complete_distinct_splits(monkeypatch, tmp_path):
         all_splits.evaluate(tsvs, roots)
     with pytest.raises(ValueError, match="Expected train"):
         all_splits.evaluate(tsvs[::-1], roots)
+
+
+def test_fleurs_manifest_and_comparison_need_every_utterance(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts" / "mobile"))
+    import fleurs
+
+    (tmp_path / "audio").mkdir()
+    (tmp_path / "test.tsv").write_text("0\ta.wav\tunused\t晴れ\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="Expected all 650 utterances"):
+        fleurs.prepare(tmp_path, tmp_path / "out")
+    for split, n in (("dev", 266), ("train", 2292)):
+        (tmp_path / f"{split}.tsv").write_text("", encoding="utf-8")
+        with pytest.raises(ValueError, match=f"Expected all {n} utterances"):
+            fleurs.prepare(tmp_path, tmp_path / "out", split)

@@ -7,12 +7,13 @@ from pathlib import Path
 
 import jacer
 import numpy as np
+from fleurs_data import FILE_COLUMN, SIZES, TEXT_COLUMN, tsv_fields
 
 
 def read_results(root, references, subset="fleurs"):
     path = root / subset / "hyps.jsonl"
     rows = [json.loads(line) for line in path.read_text().splitlines()]
-    count = {"fleurs": 650, "dev": 266}[subset]
+    count = {"fleurs": SIZES["test"], "dev": SIZES["dev"]}[subset]
     if len(rows) != count or len({r["id"] for r in rows}) != len(rows):
         raise ValueError(f"expected {count} unique Japanese FLEURS utterances")
     if references is not None:
@@ -26,10 +27,10 @@ def compare(baseline, mobile, test_tsv=None, *, dev=False):
     if dev and test_tsv is not None:
         raise ValueError("Do not use test references on dev")
     if test_tsv is not None:
-        fields = [line.split("\t") for line in test_tsv.read_text(encoding="utf-8").splitlines()]
-        references = {Path(r[1]).stem: r[3] for r in fields}
-        if len(references) != 650 or len(fields) != 650:
-            raise ValueError("expected 650 FLEURS ja_jp test references")
+        fields = tsv_fields(test_tsv.read_text(encoding="utf-8").splitlines())
+        references = {Path(r[FILE_COLUMN]).stem: r[TEXT_COLUMN] for r in fields}
+        if len(references) != SIZES["test"] or len(fields) != SIZES["test"]:
+            raise ValueError(f"expected {SIZES['test']} FLEURS ja_jp test references")
     runs = [read_results(root, references, "dev" if dev else "fleurs") for root in (baseline, mobile)]
     stats = []
     for a, b in zip(*runs, strict=True):
