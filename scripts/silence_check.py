@@ -35,14 +35,14 @@ def signals(seed: int = 0) -> dict[str, np.ndarray]:
 def main(argv: Sequence[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="backslashreplace")  # Windowsのcp932に"▁"が無い
+    from haas_ja_local.pipeline import BACKEND_NAMES, load_model, transcribe
+
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--model", type=Path, required=True, help="model directory or .nemo file")
-    parser.add_argument("--backend", choices=["mlx", "onnx", "torch"], help="override backend detection")
+    parser.add_argument("--backend", choices=BACKEND_NAMES, help="override backend detection")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--out", type=Path, help="output JSON file")
     args = parser.parse_args(argv)
-
-    from haas_ja_local.pipeline import load_model, transcribe
 
     backend, tokenizer = load_model(args.model, backend=args.backend)
     rows = []
