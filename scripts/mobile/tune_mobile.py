@@ -1,7 +1,6 @@
 """Fit row and column scales to full precision Conformer outputs, without transcripts."""
 
 import argparse
-import shutil
 import time
 from dataclasses import replace
 from pathlib import Path
@@ -11,9 +10,10 @@ import mlx.nn as nn
 import mlx.optimizers as optim
 import numpy as np
 from build_mobile import calibrate, store
+from bundle import MAX_BUNDLE_BYTES, PROJECTIONS_PER_LAYER, bundle_bytes, copy_files
 
 from haas_ja_local.mlx_model import HaasMLX, rel_positional_encoding
-from haas_ja_local.mobile import decode_matrix
+from haas_ja_local.mobile import BINS, COL, ROW, decode_matrix
 
 
 class Scaled(nn.Module):
@@ -56,7 +56,7 @@ def tune(args):
                 wrapped = Scaled(mod)
                 layer[parent][key] = wrapped
                 adapters[f"encoder.layers.{i}.{name}.weight"] = wrapped
-        if len(adapters) != (i + 1) * 11:
+        if len(adapters) != (i + 1) * PROJECTIONS_PER_LAYER:
             raise ValueError(f"Expected eleven projection matrices in block {i}")
 
         if args.global_fit:
@@ -113,21 +113,20 @@ def tune(args):
             weights[full_key] = norm[key].astype(weights[full_key].dtype)
     for name, wrapped in adapters.items():
         q = np.asarray(decode_matrix(weights, name))
-        row = np.asarray((weights[name + ".row"].flatten() * wrapped.row).astype(mx.float16))
-        col = np.asarray((weights[name + ".col"] * wrapped.col).astype(mx.float16))
+        row = np.asarray((weights[name + ROW].flatten() * wrapped.row).astype(mx.float16))
+        col = np.asarray((weights[name + COL] * wrapped.col).astype(mx.float16))
         if not all(np.isfinite(v).all() and v.min() > 0 for v in (row, col)):
             raise ValueError(f"invalid scale for {name}")
         # Rebuild every grouped stream in v1 order, including those from v2 inputs.
-        weights.pop(name + ".bins", None)
+        weights.pop(name + BINS, None)
         store(weights, name, wrapped.layer.weight.shape, (q, row, col))
     args.out.mkdir(parents=True, exist_ok=False)
     mx.save_safetensors(str(args.out / "model.safetensors"), weights)
     replace(student.config, mobile_format="haas-rans-v1").to_json(args.out / "config.json")
-    for file in ("tokenizer.model", "LICENSE", "NOTICE"):
-        shutil.copyfile(args.model / file, args.out / file)
-    total = sum(p.stat().st_size for p in args.out.iterdir())
+    copy_files(args.model, args.out)
+    total = bundle_bytes(args.out)
     print("total", total)
-    if total >= 150_000_000:
+    if total >= MAX_BUNDLE_BYTES:
         raise ValueError("Model exceeds the 150 MB limit")
 
 

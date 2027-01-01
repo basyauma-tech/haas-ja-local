@@ -10,7 +10,7 @@ import numpy as np
 from haas_ja_local.audio import load_audio
 from haas_ja_local.hashing import file_sha256
 from haas_ja_local.mlx_model import HaasMLX
-from haas_ja_local.mobile import decode_matrix
+from haas_ja_local.mobile import compressed_keys, decode_matrix
 from haas_ja_local.pipeline import transcribe
 from haas_ja_local.tokenizer import Tokenizer
 
@@ -20,7 +20,7 @@ FILES = ("config.json", "tokenizer.model", "model.safetensors", "LICENSE", "NOTI
 def stats(model_dir, tag, sample):
     weights_path = model_dir / "model.safetensors"
     weights = mx.load(str(weights_path))
-    keys = [name.removesuffix(".codes") for name in weights if name.endswith(".codes")]
+    keys = compressed_keys(weights)
     values = ternary = 0
     for key in keys:
         q = np.asarray(decode_matrix(weights, key))

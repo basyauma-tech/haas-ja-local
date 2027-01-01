@@ -9,6 +9,16 @@ import mlx.core as mx
 import mlx.nn as nn
 import numpy as np
 
+# 量子化した1行列は、重みの名前（key）に次の接尾辞を付けて持つ。lengthsは列を組に分けた行列だけ、
+# binsはhaas-rans-v2で列の組の番号を持つ行列だけにある
+ROW, COL, CODES, LENGTHS, FREQ, BINS = ".row", ".col", ".codes", ".lengths", ".freq", ".bins"
+MATRIX_SUFFIXES = (ROW, COL, CODES, LENGTHS, FREQ, BINS)
+
+
+def compressed_keys(names):
+    """重みの名前の並びから、量子化して持っている行列のkeyを取り出す。"""
+    return [name.removesuffix(CODES) for name in names if name.endswith(CODES)]
+
 
 @cache
 def codec():
@@ -89,19 +99,19 @@ def expand_frequencies(table):
 
 
 def decode_matrix(weights, key):
-    row = weights[key + ".row"]
-    col = np.ascontiguousarray(weights[key + ".col"])
-    data = np.ascontiguousarray(weights[key + ".codes"])
-    freq = np.ascontiguousarray(weights[key + ".freq"])
+    row = weights[key + ROW]
+    col = np.ascontiguousarray(weights[key + COL])
+    data = np.ascontiguousarray(weights[key + CODES])
+    freq = np.ascontiguousarray(weights[key + FREQ])
     if col.dtype != np.float16 or col.ndim != 1 or row.dtype != mx.float16 or max(row.size, col.size) > 4096:
         raise ValueError(f"invalid scales for {key}")
     if data.dtype != np.uint8 or data.ndim != 1 or data.size >= 2**31 or freq.dtype != np.uint16:
         raise ValueError(f"invalid code stream for {key}")
-    if key + ".lengths" not in weights:
+    if key + LENGTHS not in weights:
         return unpack(data, freq, (row.size, col.size))
-    lengths = np.ascontiguousarray(weights[key + ".lengths"])
+    lengths = np.ascontiguousarray(weights[key + LENGTHS])
     freq = expand_frequencies(freq)
-    indexed = key + ".bins" in weights
+    indexed = key + BINS in weights
     groups = 16 if indexed else 8
     if lengths.shape != (groups,) or lengths.dtype != np.int32 or freq.shape[0] != groups:
         raise ValueError("invalid grouped stream")
@@ -109,7 +119,7 @@ def decode_matrix(weights, key):
     stream = (data.ctypes.data, data.size, freq.ctypes.data, lengths.ctypes.data)
     target = (row.size, col.size, out.ctypes.data)
     if indexed:
-        bins = np.ascontiguousarray(weights[key + ".bins"])
+        bins = np.ascontiguousarray(weights[key + BINS])
         if bins.dtype != np.uint8 or bins.shape != (col.size // 2,):
             raise ValueError("invalid column labels")
         if not hasattr(codec(), "haas_unpack_indexed"):
@@ -123,17 +133,14 @@ def decode_matrix(weights, key):
 
 
 def restore(weights):
-    for name in list(weights):
-        if not name.endswith(".codes"):
-            continue
-        key = name.removesuffix(".codes")
+    for key in compressed_keys(weights):
         codes = decode_matrix(weights, key)
-        weights.pop(name)
-        weights.pop(key + ".freq")
-        weights.pop(key + ".lengths", None)
-        weights.pop(key + ".bins", None)
-        row = weights.pop(key + ".row")
-        col = weights.pop(key + ".col")
+        weights.pop(key + CODES)
+        weights.pop(key + FREQ)
+        weights.pop(key + LENGTHS, None)
+        weights.pop(key + BINS, None)
+        row = weights.pop(key + ROW)
+        col = weights.pop(key + COL)
         weights[key] = (codes.reshape(row.shape[0], -1) * row.reshape(-1, 1).astype(mx.float32) * col).reshape(
             *row.shape, col.size
         )
@@ -167,13 +174,13 @@ class CompactLinear(nn.Module):
 
 def prepare_encoder(module, weights, compact):
     for name, layer in module.named_modules():
-        if not name.startswith("encoder.layers.") or name + ".weight.codes" not in weights:
+        if not name.startswith("encoder.layers.") or name + ".weight" + CODES not in weights:
             continue
         key = name + ".weight"
         if not isinstance(layer, nn.Linear | nn.Conv1d) or "bias" in layer:
             raise ValueError(f"unexpected compressed module {name}")
         m, n = layer.weight.shape[0], layer.weight.shape[-1]
-        if layer.weight.size != m * n or weights[key + ".row"].size != m or weights[key + ".col"].size != n:
+        if layer.weight.size != m * n or weights[key + ROW].size != m or weights[key + COL].size != n:
             raise ValueError(f"bad shape {key}")
         _, _, index, parent, child = name.split(".")
         if not compact:
@@ -181,9 +188,9 @@ def prepare_encoder(module, weights, compact):
                 module.encoder.layers[int(index)][parent][child] = ExpandedPointwise(n, m, 1, bias=False)
             continue
         weights[name + ".q"] = decode_matrix(weights, key)
-        weights[name + ".row"] = weights.pop(key + ".row").flatten()
-        weights[name + ".col"] = weights.pop(key + ".col")
-        for suffix in (".codes", ".freq", ".lengths"):
+        weights[name + ".row"] = weights.pop(key + ROW).flatten()
+        weights[name + ".col"] = weights.pop(key + COL)
+        for suffix in (CODES, FREQ, LENGTHS):
             del weights[key + suffix]
-        weights.pop(key + ".bins", None)
+        weights.pop(key + BINS, None)
         module.encoder.layers[int(index)][parent][child] = CompactLinear(m, n)

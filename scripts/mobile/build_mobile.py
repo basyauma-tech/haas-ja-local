@@ -4,7 +4,6 @@ import argparse
 import ctypes
 import json
 import math
-import shutil
 import time
 from dataclasses import replace
 from pathlib import Path
@@ -12,12 +11,13 @@ from pathlib import Path
 import mlx.core as mx
 import mlx.nn as nn
 import numpy as np
+from bundle import MATRIX_COUNT, bundle_bytes, copy_files
 from mlx.utils import tree_flatten
 
 from haas_ja_local.audio import load_audio
 from haas_ja_local.features import log_mel
 from haas_ja_local.mlx_model import HaasMLX, rel_positional_encoding
-from haas_ja_local.mobile import codec, pack, pack_matrix
+from haas_ja_local.mobile import CODES, COL, FREQ, LENGTHS, ROW, codec, pack, pack_matrix
 
 
 def calibrate(model, paths, frames):
@@ -107,12 +107,12 @@ def quantize(w, factor, chol=None):
 def store(out, key, shape, quant):
     q, row, col = quant
     if key.startswith("encoder.layers."):
-        out[key + ".codes"], out[key + ".freq"], out[key + ".lengths"] = pack_matrix(q, col)
+        out[key + CODES], out[key + FREQ], out[key + LENGTHS] = pack_matrix(q, col)
     else:
-        out[key + ".codes"], out[key + ".freq"] = pack(q)
-    out[key + ".row"] = mx.array(row.reshape(shape[:-1]))
-    out[key + ".col"] = mx.array(col)
-    return out[key + ".codes"].size * 8 / q.size
+        out[key + CODES], out[key + FREQ] = pack(q)
+    out[key + ROW] = mx.array(row.reshape(shape[:-1]))
+    out[key + COL] = mx.array(col)
+    return out[key + CODES].size * 8 / q.size
 
 
 def size(weights):
@@ -124,7 +124,7 @@ def build(args):
     factors = None
     if args.allocation:
         factors = json.loads(args.allocation.read_text())["factors"]
-        if len(factors) != 264 or any(not 0.3 <= v <= 3.0 for v in factors.values()):
+        if len(factors) != MATRIX_COUNT or any(not 0.3 <= v <= 3.0 for v in factors.values()):
             raise ValueError("Invalid sensitivity factors")
     model = HaasMLX.load(args.source, cache_limit_bytes=4 << 30)
     if model.config.quantization or model.config.mobile_format:
@@ -167,9 +167,8 @@ def build(args):
     args.out.mkdir(parents=True, exist_ok=False)
     mx.save_safetensors(str(args.out / "model.safetensors"), out)
     replace(model.config, mobile_format="haas-rans-v1", beam_width=6).to_json(args.out / "config.json")
-    for file in ("tokenizer.model", "LICENSE", "NOTICE"):
-        shutil.copyfile(args.source / file, args.out / file)
-    print("total", sum(p.stat().st_size for p in args.out.iterdir()))
+    copy_files(args.source, args.out)
+    print("total", bundle_bytes(args.out))
 
 
 if __name__ == "__main__":
