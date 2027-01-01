@@ -1,7 +1,6 @@
 """Audit official FLEURS ja_jp coverage and score all splits using pooled character counts."""
 
 import argparse
-import hashlib
 import json
 import math
 from dataclasses import asdict
@@ -11,6 +10,8 @@ from pathlib import Path
 import jacer
 import numpy as np
 from fleurs_data import FILE_COLUMN, SAMPLES_COLUMN, SIZES, TEXT_COLUMN, tsv_fields
+
+from haas_ja_local.hashing import file_sha256
 
 
 @lru_cache(maxsize=4096)
@@ -53,10 +54,7 @@ def identity(summary):
     else:
         # For legacy summaries, fingerprint the original file before moving it.
         weights = Path(env["model"]) / "model.safetensors"
-        with weights.open("rb") as f:
-            info.update(
-                weights_sha256=hashlib.file_digest(f, "sha256").hexdigest(), weights_bytes=weights.stat().st_size
-            )
+        info.update(weights_sha256=file_sha256(weights), weights_bytes=weights.stat().st_size)
     return info
 
 

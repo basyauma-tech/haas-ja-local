@@ -13,13 +13,14 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
 from dataclasses import asdict
 from pathlib import Path
 
 import jacer
+
+from haas_ja_local.hashing import file_sha256
 
 SUBSETS = ("fleurs", "jvnv")
 SPEED_KEYS = (
@@ -36,8 +37,7 @@ ENVIRONMENT_DROP = ("model",)
 
 
 def file_record(path: Path) -> dict:
-    with path.open("rb") as f:
-        return {"bytes": path.stat().st_size, "sha256": hashlib.file_digest(f, "sha256").hexdigest()}
+    return {"bytes": path.stat().st_size, "sha256": file_sha256(path)}
 
 
 def score_subset(root: Path) -> tuple[dict, dict]:

@@ -20,7 +20,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 import time
@@ -30,6 +29,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import benchlib
+
+from haas_ja_local.hashing import file_sha256
 
 CerFn = Callable[[Sequence[str], Sequence[str]], dict[str, float]]
 
@@ -156,8 +157,7 @@ def main(argv: Sequence[str] | None = None, *, cer_fn: CerFn | None = None) -> i
         env["frame_ensemble"] = backend.frame_ensemble
         weights = Path(args.model) / "model.safetensors"
         if weights.is_file():
-            with weights.open("rb") as f:
-                env["weights_sha256"] = hashlib.file_digest(f, "sha256").hexdigest()
+            env["weights_sha256"] = file_sha256(weights)
             env["weights_bytes"] = weights.stat().st_size
     summaries = []
     for subset in args.subset:

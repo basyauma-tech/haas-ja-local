@@ -1,7 +1,6 @@
 """Size, checksum, share of ternary codes and MLX memory of one mobile model directory."""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 
@@ -9,6 +8,7 @@ import mlx.core as mx
 import numpy as np
 
 from haas_ja_local.audio import load_audio
+from haas_ja_local.hashing import file_sha256
 from haas_ja_local.mlx_model import HaasMLX
 from haas_ja_local.mobile import decode_matrix
 from haas_ja_local.pipeline import transcribe
@@ -34,8 +34,7 @@ def stats(model_dir, tag, sample):
     mx.reset_peak_memory()
     audio = load_audio(sample)
     transcribe(model, Tokenizer(model_dir / "tokenizer.model"), audio)
-    with weights_path.open("rb") as f:
-        digest = hashlib.file_digest(f, "sha256").hexdigest()
+    digest = file_sha256(weights_path)
     return {
         "tag": tag,
         "weights_sha256": digest,

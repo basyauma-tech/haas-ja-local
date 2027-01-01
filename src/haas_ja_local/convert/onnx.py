@@ -17,7 +17,6 @@ ONNXグラフには前処理（log-mel）を含めないので、窓とメルフ
 
 from __future__ import annotations
 
-import hashlib
 import os
 import shutil
 import tempfile
@@ -32,6 +31,7 @@ from torch import nn
 
 from haas_ja_local.architecture import subsampling_stages
 from haas_ja_local.config import HaasConfig
+from haas_ja_local.hashing import file_sha256
 from haas_ja_local.nemo_checkpoint import read_nemo
 from haas_ja_local.torch_model import HaasTorch, build_torch_model
 
@@ -220,14 +220,6 @@ def _set_metadata(model: onnx.ModelProto, metadata: dict[str, str]) -> None:
     del model.metadata_props[:]
     for key, value in metadata.items():
         model.metadata_props.add(key=key, value=value)
-
-
-def file_sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with Path(path).open("rb") as f:
-        while chunk := f.read(1 << 20):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def write_sha256sums(directory: Path, names: Iterable[str]) -> None:
