@@ -1,12 +1,23 @@
 """Token beam search for the MLX backend with greedy duration prediction."""
 
+from functools import partial
+
 import mlx.core as mx
 import numpy as np
 
 from haas_ja_local.decode import TimedToken
 
 
+def _step_with_module(backend, encoded, times, tokens, state):
+    """step_batchを持たないバックエンドは、moduleのdecoderとjointを直接呼ぶ。"""
+    rec, conv = state
+    g, rec, conv = backend.module.decoder.prediction(tokens, rec, conv)
+    return backend.module.joint(encoded[times].astype(mx.float32), g), (rec, conv)
+
+
 def beam_tdt(backend, encoded, width):
+    # __getattr__で委譲する代理もあるので、属性の有無で選ぶ
+    step_batch = getattr(backend, "step_batch", None) or partial(_step_with_module, backend)
     cfg = backend.config
     blank = cfg.blank_id
     frames = backend.num_frames(encoded)
@@ -17,7 +28,7 @@ def beam_tdt(backend, encoded, width):
     while active and frames:
         ids = mx.array([tokens[-1].id if tokens else blank for _, _, _, tokens in active])
         t = mx.array([time for _, time, _, _ in active])
-        logits, (new_rec, new_conv) = backend.step_batch(encoded, t, ids, (rec, conv))
+        logits, (new_rec, new_conv) = step_batch(encoded, t, ids, (rec, conv))
         scores = logits[:, : blank + 1]
         logp = scores - mx.logsumexp(scores, axis=-1, keepdims=True)
         durations = mx.argmax(logits[:, blank + 1 :], axis=1)

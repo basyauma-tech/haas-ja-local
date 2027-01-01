@@ -51,7 +51,10 @@ class ModeBackend(Protocol):
 
 
 class BeamBackend(Protocol):
-    """トークンのビーム探索ができる（mobile_beam.beam_tdtが使う）。"""
+    """トークンのビーム探索ができる（mobile_beam.beam_tdtが使う）。
+
+    step_batchが無いバックエンドは、beam_tdtがmodule（MLXのdecoderとjoint）を直接呼ぶ。
+    """
 
     beam_width: int
 

@@ -207,3 +207,25 @@ def test_beam_one_matches_greedy(tiny_nemo, tmp_path):
     assert beam_tdt(model, encoded, 1) == greedy_tdt(model, encoded)
     assert beam_tdt(model, encoded[:0], 3) == []
     assert all(0 <= t.frame < len(encoded) for t in beam_tdt(model, encoded, 3))
+
+
+def test_beam_search_works_without_step_batch(tiny_nemo, tmp_path):
+    convert_nemo_to_mlx(tiny_nemo, tmp_path / "mlx")
+    model = HaasMLX.load(tmp_path / "mlx")
+    encoded = mx.array(np.random.default_rng(0).standard_normal((12, model.config.d_model)).astype(np.float32))
+    expected = {width: beam_tdt(model, encoded, width) for width in (1, 3, 6)}
+
+    class Custom:
+        config, module = model.config, model.module
+        num_frames, init_state = model.num_frames, model.init_state
+
+    class Proxy:
+        def __getattr__(self, name):
+            if name == "step_batch":
+                raise AttributeError(name)
+            return getattr(model, name)
+
+    assert expected[3]
+    for backend in (Custom(), Proxy()):
+        assert not hasattr(backend, "step_batch")
+        assert {width: beam_tdt(backend, encoded, width) for width in (1, 3, 6)} == expected
