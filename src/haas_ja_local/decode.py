@@ -51,16 +51,13 @@ class ModeBackend(Protocol):
 
 
 class BeamBackend(Protocol):
-    """トークンのビーム探索ができる（mobile_beam.beam_tdtが使う）。"""
+    """トークンのビーム探索ができる。
+
+    mobile_beam.beam_tdtは、num_frames・init_stateのほかにmodule（MLXのdecoderとjoint）を直接呼ぶ。
+    """
 
     beam_width: int
-
-    def step_batch(self, encoded: Any, times: Any, tokens: Any, state: Any) -> tuple[Any, Any]:
-        """仮説ごとのフレーム番号timesと直前のトークンtokensをまとめて進める。
-
-        戻り値は(logits [仮説数, vocab_size + 1 + len(durations)], 次の状態)。状態の2軸目が仮説の並び。
-        """
-        ...
+    module: Any
 
 
 def has_beam_search(backend: Backend) -> bool:

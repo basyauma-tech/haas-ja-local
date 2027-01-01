@@ -207,3 +207,35 @@ def test_beam_one_matches_greedy(tiny_nemo, tmp_path):
     assert beam_tdt(model, encoded, 1) == greedy_tdt(model, encoded)
     assert beam_tdt(model, encoded[:0], 3) == []
     assert all(0 <= t.frame < len(encoded) for t in beam_tdt(model, encoded, 3))
+
+
+def test_beam_search_calls_the_module_of_the_backend_it_is_given(tiny_nemo, tmp_path):
+    """自作のバックエンドや、__getattr__で委譲してmoduleを差し替える代理でも、渡したものが使われる。"""
+    convert_nemo_to_mlx(tiny_nemo, tmp_path / "mlx")
+    model = HaasMLX.load(tmp_path / "mlx")
+    encoded = mx.array(np.random.default_rng(0).standard_normal((12, model.config.d_model)).astype(np.float32))
+    expected = {width: beam_tdt(model, encoded, width) for width in (1, 3, 6)}
+    calls = []
+
+    class Module:
+        decoder = model.module.decoder
+
+        def joint(self, *args):
+            calls.append("joint")
+            return model.module.joint(*args)
+
+    class Custom:
+        config, num_frames, init_state = model.config, model.num_frames, model.init_state
+        module = Module()
+
+    class Proxy:
+        module = Module()
+
+        def __getattr__(self, name):
+            return getattr(model, name)
+
+    assert expected[3]
+    for backend in (Custom(), Proxy()):
+        calls.clear()
+        assert {width: beam_tdt(backend, encoded, width) for width in (1, 3, 6)} == expected
+        assert calls

@@ -28,7 +28,7 @@ HEAVY = {
 # パッケージを読み込んだだけでは実装モジュールと推論ライブラリを読まない。関数の中のimportは使ってよい
 LAZY_ONLY = {"pipeline", "cli", "__init__"}
 # 推論ライブラリを関数の中でだけimportするモジュール
-LAZY_HEAVY = {"nemo_checkpoint"}
+LAZY_HEAVY = {"nemo_checkpoint", "convert.mlx"}
 SCRIPTS = {"scripts"} | {p.stem for p in (SRC.parents[1] / "scripts").rglob("*.py")}
 
 
@@ -60,13 +60,19 @@ def _imports(module: str, tree: ast.Module):
                     name = f"{prefix}.{alias.name}".lstrip(".")
                     if alias.name != "__version__":  # 版の文字列はどの層からも読める
                         yield (f"haas_ja_local.{name}" if name in LAYERS else source, at_load)
-            else:
+            elif source.partition(".")[0] == "haas_ja_local":
                 yield source, at_load
+            else:  # from safetensors import torch のような書き方も名前の全体で見る
+                yield from ((f"{source}.{alias.name}", at_load) for alias in node.names)
         else:
-            inner = at_load and not isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
-            if isinstance(node, ast.If) and getattr(node.test, "id", None) == "TYPE_CHECKING":
-                inner = False  # 型検査のときだけのimportは実行されない
-            stack.extend((child, inner) for child in ast.iter_child_nodes(node))
+            inner = at_load and not isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda)
+            typing_only = isinstance(node, ast.If) and "TYPE_CHECKING" in (
+                getattr(node.test, "id", None),
+                getattr(node.test, "attr", None),
+            )
+            for child in ast.iter_child_nodes(node):
+                # 型検査のときだけの本体は実行されない。elseの側は実行される
+                stack.append((child, inner and not (typing_only and child in node.body)))
 
 
 def violations(module: str, source: str) -> list[str]:
@@ -121,6 +127,9 @@ def test_package_layers():
         ("nemo_checkpoint", "import torch"),
         ("features", "import torchaudio"),
         ("torch_model", "import safetensors.torch"),
+        ("torch_model", "from safetensors import torch as st"),
+        ("nemo_checkpoint", "if TYPE_CHECKING:\n    pass\nelse:\n    import torch"),
+        ("convert.mlx", "import torch"),
         ("decode", "from haas_ja_local import load_model"),
         ("cli", "from haas_ja_local.convert.onnx import export_onnx"),
         ("new_module", ""),
