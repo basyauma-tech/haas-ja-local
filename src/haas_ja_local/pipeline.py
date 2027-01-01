@@ -13,7 +13,7 @@ from typing import Any, Literal, Protocol
 import numpy as np
 
 from haas_ja_local.config import ONNX_VARIANTS
-from haas_ja_local.decode import Backend, BeamBackend, ModeBackend, TimedToken, greedy_tdt
+from haas_ja_local.decode import Backend, TimedToken, beam_width_of, greedy_tdt, switch_mode
 from haas_ja_local.features import log_mel
 from haas_ja_local.longform import split_at_quiet_points
 from haas_ja_local.tokenizer import Tokenizer
@@ -138,7 +138,7 @@ def _decode_chunk(backend: Backend, audio: np.ndarray) -> list[TimedToken]:
     if n_frames == 0:
         return []
     encoded = backend.encode(mel, n_frames)
-    if isinstance(backend, BeamBackend) and backend.beam_width > 1:
+    if beam_width_of(backend) > 1:
         from haas_ja_local.mobile_beam import beam_tdt
 
         return beam_tdt(backend, encoded, backend.beam_width)
@@ -162,10 +162,7 @@ def transcribe(
     以後の呼び出しにも残る。Noneなら今の設定のまま。モードを持たないモデルに指定するとValueError。
     """
     if mode is not None:
-        if not isinstance(backend, ModeBackend):
-            raise ValueError(f"mode={mode!r}, but this backend has no modes")
-        if mode != backend.mode:
-            backend.set_mode(mode)
+        switch_mode(backend, mode)
     sample_rate = backend.config.sample_rate
     if len(audio) <= longform_threshold_seconds * sample_rate:
         spans = [(0, len(audio))]

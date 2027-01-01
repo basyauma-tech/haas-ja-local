@@ -53,10 +53,10 @@
 
 | 足すもの | 触る場所 |
 |---|---|
-| バックエンド | 実装モジュール（`decode.Backend`を満たす。モード・ビーム幅があれば`ModeBackend`・`BeamBackend`も）、`pipeline.py`の`_BACKENDS`と`BackendName`、`pyproject.toml`のextra、`tests/test_architecture.py`の`LAYERS`と`HEAVY`。評価に使うなら`scripts/benchlib.py`の精度の表記と`scripts/eval_bench.py` |
-| ONNXのvariant | `config.py`の`ONNX_VARIANTS`と、`convert/onnx.py`の書き出し |
-| 量子化した行列の配列 | `mobile.py`の接尾辞と`restore`、`mobile_codec.cpp` |
-| モバイル向け配布物の付属ファイル | `scripts/mobile/bundle.py` |
+| バックエンド | 実装モジュール（`decode.Backend`を満たす。モードがあれば`ModeBackend`、ビーム探索があれば`BeamBackend`も。`mobile_beam`はMLXの配列を扱うので、`step_batch`もMLXの配列を受けて返す）、`pipeline.py`の`_BACKENDS`と`BackendName`、`pyproject.toml`のextra、`tests/test_architecture.py`の`LAYERS`と`HEAVY`。評価に使うなら`scripts/benchlib.py`の精度の表記と`scripts/eval_bench.py` |
+| ONNXのvariant | `config.py`の`ONNX_VARIANTS`、`convert/onnx.py`の書き出し、`onnx_model.py`の既定の選び方、`cli.py`の`convert-onnx`、`pipeline.py`の自動判定に失敗したときの文言 |
+| 量子化した行列の配列 | `mobile.py`の接尾辞・`decode_matrix`・`prepare_encoder`・`restore`、`scripts/mobile/build_mobile.py`の`store`、`scripts/mobile/repack.py`、`mobile_codec.cpp` |
+| モバイル向け配布物の付属ファイル | `scripts/mobile/bundle.py`の`SIDE_FILES` |
 
 ### 2.2 Hugging Face `basyauma-tech/Haas-ja-v1.0-mlx`
 

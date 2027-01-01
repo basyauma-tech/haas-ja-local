@@ -21,6 +21,8 @@ from haas_ja_local.decode import Backend
 ENCODER_FILE = "encoder.onnx"
 DECODER_FILE = "decoder_joint.onnx"
 
+VARIANTS = ONNX_VARIANTS
+
 
 def _session(path: Path, threads: int | None) -> ort.InferenceSession:
     options = ort.SessionOptions()

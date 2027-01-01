@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Protocol, runtime_checkable
+from typing import Any, Protocol
 
 import numpy as np
 
@@ -40,8 +40,8 @@ class Backend(Protocol):
         ...
 
 
-# 一部のバックエンドだけが持つ機能。呼び出し側はisinstanceでこれらを確かめる
-@runtime_checkable
+# 一部のバックエンドだけが持つ機能。呼び出し側は下の関数で確かめる。
+# 属性を__getattr__で委譲する代理も使えるように、isinstanceではなくhasattr・getattrで見る
 class ModeBackend(Protocol):
     """出力スタイルを切り替えられる。"""
 
@@ -50,7 +50,6 @@ class ModeBackend(Protocol):
     def set_mode(self, mode: str) -> None: ...
 
 
-@runtime_checkable
 class BeamBackend(Protocol):
     """トークンのビーム探索ができる（mobile_beam.beam_tdtが使う）。"""
 
@@ -62,6 +61,24 @@ class BeamBackend(Protocol):
         戻り値は(logits [仮説数, vocab_size + 1 + len(durations)], 次の状態)。状態の2軸目が仮説の並び。
         """
         ...
+
+
+def has_beam_search(backend: Backend) -> bool:
+    return hasattr(backend, "beam_width")
+
+
+def beam_width_of(backend: Backend) -> int:
+    """BeamBackendのビーム幅。持たないバックエンドは1（貪欲復号）。"""
+    return getattr(backend, "beam_width", 1)
+
+
+def switch_mode(backend: Backend, mode: str) -> None:
+    """ModeBackendの出力スタイルを切り替える。今と同じなら何もしない。"""
+    if mode == getattr(backend, "mode", None):
+        return
+    if not hasattr(backend, "set_mode"):
+        raise ValueError(f"mode={mode!r}, but this backend has no modes")
+    backend.set_mode(mode)
 
 
 def greedy_tdt(backend: Backend, encoded: Any) -> list[TimedToken]:

@@ -19,12 +19,17 @@ SAME_LAYER = {("mlx_model", "mobile")}
 # 推論ライブラリをimportしてよいモジュール
 HEAVY = {
     "torch": {"torch_model", "nemo_checkpoint", "convert.mlx", "convert.onnx"},
+    "torchaudio": set(),
+    "safetensors.torch": {"convert.mlx"},
     "mlx": {"mlx_model", "mobile", "mobile_beam", "convert.mlx"},
     "onnxruntime": {"onnx_model", "convert.onnx"},
     "onnx": {"convert.onnx"},
 }
 # パッケージを読み込んだだけでは実装モジュールと推論ライブラリを読まない。関数の中のimportは使ってよい
 LAZY_ONLY = {"pipeline", "cli", "__init__"}
+# 推論ライブラリを関数の中でだけimportするモジュール
+LAZY_HEAVY = {"nemo_checkpoint"}
+SCRIPTS = {"scripts"} | {p.stem for p in (SRC.parents[1] / "scripts").rglob("*.py")}
 
 
 def _module_name(path: Path) -> str:
@@ -40,6 +45,10 @@ def _imports(module: str, tree: ast.Module):
     stack = [(node, True) for node in tree.body]
     while stack:
         node, at_load = stack.pop()
+        if isinstance(node, ast.Call) and node.args and isinstance(node.args[0], ast.Constant):
+            func = node.func
+            if getattr(func, "attr", getattr(func, "id", None)) in ("import_module", "__import__"):
+                yield str(node.args[0].value), at_load
         if isinstance(node, ast.Import):
             yield from ((alias.name, at_load) for alias in node.names)
         elif isinstance(node, ast.ImportFrom):
@@ -55,6 +64,8 @@ def _imports(module: str, tree: ast.Module):
                 yield source, at_load
         else:
             inner = at_load and not isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+            if isinstance(node, ast.If) and getattr(node.test, "id", None) == "TYPE_CHECKING":
+                inner = False  # 型検査のときだけのimportは実行されない
             stack.extend((child, inner) for child in ast.iter_child_nodes(node))
 
 
@@ -73,10 +84,16 @@ def violations(module: str, source: str) -> list[str]:
                     found.append(f"{module}: {target}は同じか上の層")
             elif at_load and module in LAZY_ONLY and (LAYERS[target] == 2 or target.startswith("convert")):
                 found.append(f"{module}: {target}は関数の中でimportする")
-        elif top in HEAVY and module not in HEAVY[top]:
-            found.append(f"{module}: {top}はimportできない")
-        elif top in ("scripts", "benchlib"):
+        elif top in SCRIPTS:
             found.append(f"{module}: scripts/はimportできない")
+        else:
+            for heavy, allowed in HEAVY.items():
+                if name != heavy and not name.startswith(f"{heavy}."):
+                    continue
+                if module not in allowed:
+                    found.append(f"{module}: {heavy}はimportできない")
+                elif at_load and module in LAZY_HEAVY:
+                    found.append(f"{module}: {heavy}は関数の中でimportする")
     return found
 
 
@@ -98,6 +115,12 @@ def test_package_layers():
         ("pipeline", "import mlx.core as mx"),
         ("decode", "if True:\n    import torch"),
         ("config", "import benchlib"),
+        ("config", "from bundle import copy_files"),
+        ("decode", 'def f():\n    importlib.import_module("haas_ja_local.pipeline")'),
+        ("decode", '__import__("torch")'),
+        ("nemo_checkpoint", "import torch"),
+        ("features", "import torchaudio"),
+        ("torch_model", "import safetensors.torch"),
         ("decode", "from haas_ja_local import load_model"),
         ("cli", "from haas_ja_local.convert.onnx import export_onnx"),
         ("new_module", ""),

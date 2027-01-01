@@ -6,6 +6,7 @@ from pathlib import Path
 
 import mlx.core as mx
 import numpy as np
+from bundle import SIDE_FILES
 
 from haas_ja_local.audio import load_audio
 from haas_ja_local.hashing import file_sha256
@@ -14,7 +15,7 @@ from haas_ja_local.mobile import compressed_keys, decode_matrix
 from haas_ja_local.pipeline import transcribe
 from haas_ja_local.tokenizer import Tokenizer
 
-FILES = ("config.json", "tokenizer.model", "model.safetensors", "LICENSE", "NOTICE")
+FILES = ("config.json", "model.safetensors", *SIDE_FILES)
 
 
 def stats(model_dir, tag, sample):
