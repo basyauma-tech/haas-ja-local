@@ -185,3 +185,17 @@ def test_importing_package_does_not_import_heavy_backends():
         "assert not heavy, heavy\n"
     )
     subprocess.run([sys.executable, "-c", code], check=True)
+
+
+def test_mode_is_refused_by_a_backend_without_modes(tiny):
+    backend, tokenizer = tiny
+    config = backend.config
+
+    class PlainBackend:
+        pass
+
+    plain = PlainBackend()
+    plain.config = config
+
+    with pytest.raises(ValueError, match=r"mode='intended', but this backend has no modes"):
+        transcribe(plain, tokenizer, np.zeros(16000, np.float32), mode="intended")

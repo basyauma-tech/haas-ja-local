@@ -152,3 +152,9 @@ def test_backend_names_and_detection_order(tmp_path):
     assert pipeline._detect_backend(tmp_path) == "mlx"
     (tmp_path / "model.nemo").touch()
     assert pipeline._detect_backend(tmp_path / "model.nemo") == "torch"
+
+
+def test_beam_width_is_refused_without_beam_search(tiny_nemo, wav, capsys):
+    assert main(["transcribe", str(tiny_nemo), str(wav), "--beam-width", "2"]) == 1
+
+    assert capsys.readouterr().err == "haas-ja-local: beam width requires MLX and cannot exceed vocabulary size\n"
