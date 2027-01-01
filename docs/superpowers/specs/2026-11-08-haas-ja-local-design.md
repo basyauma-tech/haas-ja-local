@@ -25,12 +25,38 @@
 | `haas_ja_local.audio` | 16kHz monoへの読み込み、NeMo互換のlog-mel前処理（numpy） |
 | `haas_ja_local.torch_model` | 純PyTorchのリファレンス実装。`.nemo`から重みを読む。ONNX書き出しと数値検証の基準 |
 | `haas_ja_local.mlx_model` | MLX実装。`model.safetensors`＋`config.json`を読む |
-| `haas_ja_local.onnx_runtime` | ONNX Runtimeでエンコーダとデコーダを回す推論 |
+| `haas_ja_local.onnx_model` | ONNX Runtimeでエンコーダとデコーダを回す推論 |
 | `haas_ja_local.decode` | TDT greedyデコード（両実行系で共通のロジック） |
 | `haas_ja_local.longform` | 30秒超の音声を無音で分割して順に認識 |
 | `haas_ja_local.convert` | `.nemo`→MLX重み、`.nemo`→ONNX（fp32）、ONNXのint8量子化 |
 | `haas_ja_local.cli` | `haas-ja-local transcribe --backend mlx|onnx ...`、`haas-ja-local convert ...` |
 | `scripts/` | 数値検証、ベンチマーク評価、速度計測、モデルカード用の数値出力 |
+
+#### 2.1.1層と依存の向き
+
+モジュールは自分より下の層だけをimportする。`tests/test_architecture.py`が検査し、新しいモジュールは同じファイルの`LAYERS`に層を書く。
+
+| 層 | モジュール |
+|---|---|
+| 4 入口 | `cli`、`__init__` |
+| 3 組み立て | `pipeline`、`convert` |
+| 2 実行系 | `torch_model`、`mlx_model`、`onnx_model`、`mobile`、`mobile_beam` |
+| 1 共通の処理 | `architecture`、`features`、`decode`、`nemo_checkpoint` |
+| 0 土台 | `config`、`audio`、`hashing`、`longform`、`tokenizer` |
+
+- 実行系どうしのimportは`mlx_model`から`mobile`だけ。
+- `torch`をimportするのは`torch_model`・`nemo_checkpoint`・`convert`、`mlx`は`mlx_model`・`mobile`・`mobile_beam`・`convert.mlx`、`onnxruntime`は`onnx_model`・`convert.onnx`だけ。
+- `pipeline`・`cli`・`__init__`は、実行系と`convert`を関数の中でimportする。
+- ライブラリは`scripts/`をimportしない。
+
+#### 2.1.2変種を1つ足すときに触る場所
+
+| 足すもの | 触る場所 |
+|---|---|
+| バックエンド | 実装モジュール（`decode.Backend`を満たす。モード・ビーム幅があれば`ModeBackend`・`BeamBackend`も）、`pipeline.py`の`_BACKENDS`と`BackendName`、`pyproject.toml`のextra、`tests/test_architecture.py`の`LAYERS`と`HEAVY`。評価に使うなら`scripts/benchlib.py`の精度の表記と`scripts/eval_bench.py` |
+| ONNXのvariant | `config.py`の`ONNX_VARIANTS`と、`convert/onnx.py`の書き出し |
+| 量子化した行列の配列 | `mobile.py`の接尾辞と`restore`、`mobile_codec.cpp` |
+| モバイル向け配布物の付属ファイル | `scripts/mobile/bundle.py` |
 
 ### 2.2 Hugging Face `basyauma-tech/Haas-ja-v1.0-mlx`
 
