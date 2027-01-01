@@ -16,6 +16,7 @@ from haas_ja_local.config import (
     HaasConfig,
     QuantizationConfig,
 )
+from haas_ja_local.decode import BeamBackend
 from haas_ja_local.pipeline import BACKEND_NAMES, load_model, token_records, transcribe
 
 PROG = "haas-ja-local"
@@ -75,7 +76,7 @@ def _run_transcribe(args: argparse.Namespace) -> int:
 
     config = backend.config
     if args.beam_width is not None:
-        if not hasattr(backend, "beam_width") or args.beam_width > config.vocab_size + 1:
+        if not isinstance(backend, BeamBackend) or args.beam_width > config.vocab_size + 1:
             print(f"{PROG}: beam width requires MLX and cannot exceed vocabulary size", file=sys.stderr)
             return 1
         backend.beam_width = args.beam_width

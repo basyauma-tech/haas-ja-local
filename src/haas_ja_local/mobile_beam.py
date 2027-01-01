@@ -17,8 +17,7 @@ def beam_tdt(backend, encoded, width):
     while active and frames:
         ids = mx.array([tokens[-1].id if tokens else blank for _, _, _, tokens in active])
         t = mx.array([time for _, time, _, _ in active])
-        g, new_rec, new_conv = backend.module.decoder.prediction(ids, rec, conv)
-        logits = backend.module.joint(encoded[t].astype(mx.float32), g)
+        logits, (new_rec, new_conv) = backend.step_batch(encoded, t, ids, (rec, conv))
         scores = logits[:, : blank + 1]
         logp = scores - mx.logsumexp(scores, axis=-1, keepdims=True)
         durations = mx.argmax(logits[:, blank + 1 :], axis=1)

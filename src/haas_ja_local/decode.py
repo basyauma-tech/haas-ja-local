@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Any, Protocol, runtime_checkable
 
 import numpy as np
 
@@ -36,6 +36,30 @@ class Backend(Protocol):
         """tokenをstateから予測ネットワークへ入力し、フレームtと結合する。
 
         戻り値は(logits [vocab_size + 1 + len(durations)] float32, tokenを消費した後のstate)。
+        """
+        ...
+
+
+# 一部のバックエンドだけが持つ機能。呼び出し側はisinstanceでこれらを確かめる
+@runtime_checkable
+class ModeBackend(Protocol):
+    """出力スタイルを切り替えられる。"""
+
+    mode: str
+
+    def set_mode(self, mode: str) -> None: ...
+
+
+@runtime_checkable
+class BeamBackend(Protocol):
+    """トークンのビーム探索ができる（mobile_beam.beam_tdtが使う）。"""
+
+    beam_width: int
+
+    def step_batch(self, encoded: Any, times: Any, tokens: Any, state: Any) -> tuple[Any, Any]:
+        """仮説ごとのフレーム番号timesと直前のトークンtokensをまとめて進める。
+
+        戻り値は(logits [仮説数, vocab_size + 1 + len(durations)], 次の状態)。状態の2軸目が仮説の並び。
         """
         ...
 
